@@ -206,7 +206,7 @@ export function StudentShell({
             >
               <Menu className="h-4 w-4" />
             </button>
-            <LogoMark className="h-8 w-auto lg:hidden" />
+            <LogoMark className="h-8 w-8 lg:hidden" />
             <div className="hidden items-center gap-2 text-[12px] text-muted lg:flex">
               <span className="font-semibold text-charcoal">Student workspace</span>
               <ChevronRight className="h-3.5 w-3.5" />
