@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, LayoutDashboard, Menu, X } from "lucide-react";
 import { Logo } from "@/components/logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
 
 const links = [
@@ -35,6 +36,7 @@ export function SiteHeader({
           ))}
         </nav>
         <div className="hidden items-center gap-2 md:flex">
+          <ThemeToggle />
           {session ? (
             <Link href={session.role === "admin" ? "/admin" : "/dashboard"} className="btn-primary btn-sm">
               <LayoutDashboard className="h-4 w-4" />
@@ -74,7 +76,8 @@ export function SiteHeader({
               {link.label}
             </Link>
           ))}
-          <div className="flex gap-2 pt-2">
+          <div className="flex items-center gap-2 pt-2">
+            <ThemeToggle />
             {session ? (
               <Link
                 href={session.role === "admin" ? "/admin" : "/dashboard"}

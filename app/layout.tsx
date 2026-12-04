@@ -33,12 +33,33 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0B6D4F",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F8F6EF" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B1118" },
+  ],
 };
+
+const themeScript = `
+(function () {
+  try {
+    var saved = localStorage.getItem('edlegna-theme');
+    var dark = saved === 'dark' || ((!saved || saved !== 'light') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.classList.toggle('dark', dark);
+    document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+  } catch (e) {}
+})();
+`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${manrope.variable} ${dmSans.variable}`}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${manrope.variable} ${dmSans.variable}`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>{children}</body>
     </html>
   );

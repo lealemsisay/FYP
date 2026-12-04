@@ -11,14 +11,14 @@ function MatchRing({ score }: { score: number }) {
   const offset = circumference - (Math.max(0, Math.min(100, score)) / 100) * circumference;
   return (
     <div className="relative flex h-12 w-12 items-center justify-center">
-      <svg viewBox="0 0 48 48" className="h-12 w-12 -rotate-90">
-        <circle cx="24" cy="24" r={radius} fill="none" stroke="#EFEBDD" strokeWidth="4" />
+      <svg viewBox="0 0 48 48" className="h-12 w-12 -rotate-90 text-forest">
+        <circle cx="24" cy="24" r={radius} fill="none" stroke="var(--color-line)" strokeWidth="4" />
         <circle
           cx="24"
           cy="24"
           r={radius}
           fill="none"
-          stroke="#0B6D4F"
+          stroke="currentColor"
           strokeWidth="4"
           strokeLinecap="round"
           strokeDasharray={circumference}

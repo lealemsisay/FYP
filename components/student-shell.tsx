@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { Logo, LogoMark } from "@/components/logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { cn, firstName, initials } from "@/lib/utils";
 
 const navGroups = [
@@ -214,6 +215,7 @@ export function StudentShell({
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             <Link href="/search" className="btn-secondary btn-sm hidden sm:inline-flex">
               <Search className="h-3.5 w-3.5" /> Search
             </Link>

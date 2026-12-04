@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { Logo } from "@/components/logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { cn, initials } from "@/lib/utils";
 
 const nav = [
@@ -204,9 +205,12 @@ export function AdminShell({
               </span>
             </div>
           </div>
-          <Link href="/admin/scholarships/new" className="btn-primary btn-sm">
-            <PlusCircle className="h-3.5 w-3.5" /> New scholarship
-          </Link>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Link href="/admin/scholarships/new" className="btn-primary btn-sm">
+              <PlusCircle className="h-3.5 w-3.5" /> New scholarship
+            </Link>
+          </div>
         </header>
         <main className="mx-auto w-full max-w-[1400px] px-5 py-7 lg:px-8 lg:py-9">{children}</main>
         <footer className="mx-auto flex w-full max-w-[1400px] flex-col gap-1 px-5 pb-8 text-[10px] text-muted/70 lg:flex-row lg:items-center lg:justify-between lg:px-8">
