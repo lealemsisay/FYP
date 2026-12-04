@@ -1,0 +1,1010 @@
+﻿{
+  "mode": "semantic",
+  "generatedAt": "2026-12-04T20:16:48.382Z",
+  "rows": [
+    {
+      "index": 1,
+      "query": "Fully funded master's in artificial intelligence in Germany",
+      "semantic": true,
+      "notice": null,
+      "tookMs": 3175,
+      "results": [
+        {
+          "title": "DAAD Study Scholarships ΓÇö Master's",
+          "destination": "Germany",
+          "levels": [
+            "Masters"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-10-31",
+          "score": 63
+        },
+        {
+          "title": "Deutschlandstipendium",
+          "destination": "Germany",
+          "levels": [
+            "Undergraduate",
+            "Masters"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Partial funding",
+          "deadline": "2027-09-30",
+          "score": 51
+        },
+        {
+          "title": "DAAD EPOS Development-Related Postgraduate Courses",
+          "destination": "Germany",
+          "levels": [
+            "Masters"
+          ],
+          "fields": [
+            "Development Studies",
+            "Public Health",
+            "Engineering",
+            "Economics",
+            "Environmental Science"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-08-31",
+          "score": 50
+        },
+        {
+          "title": "Konrad-Adenauer-Stiftung Scholarship",
+          "destination": "Germany",
+          "levels": [
+            "Masters",
+            "PhD"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Partial funding",
+          "deadline": "2027-01-15",
+          "score": 49
+        },
+        {
+          "title": "Heinrich B├╢ll Foundation Scholarship",
+          "destination": "Germany",
+          "levels": [
+            "Undergraduate",
+            "Masters",
+            "PhD"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Partial funding",
+          "deadline": "2027-03-01",
+          "score": 47
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "query": "Women in STEM PhD scholarship in the UK",
+      "semantic": true,
+      "notice": null,
+      "tookMs": 68,
+      "results": [
+        {
+          "title": "British Council Women in STEM Scholarships",
+          "destination": "United Kingdom",
+          "levels": [
+            "Masters"
+          ],
+          "fields": [
+            "Engineering",
+            "Computer Science",
+            "Mathematics",
+            "Physics",
+            "Environmental Science"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-04-15",
+          "score": 66
+        },
+        {
+          "title": "Commonwealth PhD Scholarships",
+          "destination": "United Kingdom",
+          "levels": [
+            "PhD"
+          ],
+          "fields": [
+            "Development Studies",
+            "Public Health",
+            "Engineering",
+            "Education",
+            "Environmental Science"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-12-01",
+          "score": 61
+        },
+        {
+          "title": "Gates Cambridge Scholarship",
+          "destination": "United Kingdom",
+          "levels": [
+            "Masters",
+            "PhD"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-01-05",
+          "score": 61
+        },
+        {
+          "title": "Clarendon Fund Scholarships",
+          "destination": "United Kingdom",
+          "levels": [
+            "Masters",
+            "PhD"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-01-20",
+          "score": 58
+        },
+        {
+          "title": "Rhodes Scholarship",
+          "destination": "United Kingdom",
+          "levels": [
+            "Masters",
+            "PhD"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-08-31",
+          "score": 57
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "query": "Public health master's in Canada for African students",
+      "semantic": true,
+      "notice": null,
+      "tookMs": 96,
+      "results": [
+        {
+          "title": "McCall MacBain Scholarships",
+          "destination": "Canada",
+          "levels": [
+            "Masters"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-09-24",
+          "score": 58
+        },
+        {
+          "title": "Commonwealth Master's Scholarships",
+          "destination": "United Kingdom",
+          "levels": [
+            "Masters"
+          ],
+          "fields": [
+            "Development Studies",
+            "Public Health",
+            "Education",
+            "Engineering",
+            "Environmental Science"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-01-20",
+          "score": 44
+        },
+        {
+          "title": "ARES Belgian Development Cooperation Scholarships",
+          "destination": "Belgium",
+          "levels": [
+            "Masters"
+          ],
+          "fields": [
+            "Development Studies",
+            "Public Health",
+            "Economics",
+            "Environmental Science",
+            "Education"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-01-15",
+          "score": 40
+        },
+        {
+          "title": "McGill Entrance Scholarship for International Students",
+          "destination": "Canada",
+          "levels": [
+            "Undergraduate"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Partial funding",
+          "deadline": "2027-01-21",
+          "score": 36
+        },
+        {
+          "title": "Mastercard Foundation Scholars Program",
+          "destination": "Africa",
+          "levels": [
+            "Undergraduate",
+            "Masters"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-02-28",
+          "score": 36
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "query": "Scholarships for Ethiopian students in Sweden",
+      "semantic": true,
+      "notice": null,
+      "tookMs": 75,
+      "results": [
+        {
+          "title": "Swedish Institute Scholarships for Global Professionals",
+          "destination": "Sweden",
+          "levels": [
+            "Masters"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-01-20",
+          "score": 66
+        },
+        {
+          "title": "Uppsala University IPK Scholarship",
+          "destination": "Sweden",
+          "levels": [
+            "Masters"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Partial funding",
+          "deadline": "2027-02-01",
+          "score": 66
+        },
+        {
+          "title": "Lund University Global Scholarship",
+          "destination": "Sweden",
+          "levels": [
+            "Masters"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Partial funding",
+          "deadline": "2027-01-15",
+          "score": 63
+        },
+        {
+          "title": "KTH Royal Institute of Technology Scholarship",
+          "destination": "Sweden",
+          "levels": [
+            "Masters"
+          ],
+          "fields": [
+            "Engineering",
+            "Computer Science",
+            "Mathematics",
+            "Physics",
+            "Architecture"
+          ],
+          "funding": "Partial funding",
+          "deadline": "2027-01-15",
+          "score": 50
+        },
+        {
+          "title": "Danish Government Scholarship",
+          "destination": "Denmark",
+          "levels": [
+            "Masters"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Partial funding",
+          "deadline": "2027-01-15",
+          "score": 39
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "query": "Data science master's in the Netherlands with a stipend",
+      "semantic": true,
+      "notice": null,
+      "tookMs": 78,
+      "results": [
+        {
+          "title": "TU Delft Excellence Scholarship",
+          "destination": "Netherlands",
+          "levels": [
+            "Masters"
+          ],
+          "fields": [
+            "Engineering",
+            "Computer Science",
+            "Architecture",
+            "Mathematics",
+            "Environmental Science"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-02-01",
+          "score": 61
+        },
+        {
+          "title": "Holland Scholarship",
+          "destination": "Netherlands",
+          "levels": [
+            "Undergraduate",
+            "Masters"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Partial funding",
+          "deadline": "2027-05-01",
+          "score": 58
+        },
+        {
+          "title": "Orange Knowledge Programme",
+          "destination": "Netherlands",
+          "levels": [
+            "Masters"
+          ],
+          "fields": [
+            "Development Studies",
+            "Public Health",
+            "Agriculture",
+            "Water Management",
+            "Education"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-03-01",
+          "score": 54
+        },
+        {
+          "title": "Utrecht Excellence Scholarship",
+          "destination": "Netherlands",
+          "levels": [
+            "Masters"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-02-01",
+          "score": 54
+        },
+        {
+          "title": "University of Amsterdam Merit Scholarship",
+          "destination": "Netherlands",
+          "levels": [
+            "Masters"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Partial funding",
+          "deadline": "2027-01-31",
+          "score": 54
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "query": "Undergraduate business scholarship in Australia",
+      "semantic": true,
+      "notice": null,
+      "tookMs": 105,
+      "results": [
+        {
+          "title": "Destination Australia Scholarship",
+          "destination": "Australia",
+          "levels": [
+            "Undergraduate",
+            "Masters",
+            "PhD"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Partial funding",
+          "deadline": "2027-01-31",
+          "score": 70
+        },
+        {
+          "title": "University of Sydney International Scholarship",
+          "destination": "Australia",
+          "levels": [
+            "Masters",
+            "PhD"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-09-15",
+          "score": 53
+        },
+        {
+          "title": "Melbourne Graduate Research Scholarship",
+          "destination": "Australia",
+          "levels": [
+            "Masters",
+            "PhD"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-10-31",
+          "score": 50
+        },
+        {
+          "title": "University of Auckland International Student Excellence Scholarship",
+          "destination": "New Zealand",
+          "levels": [
+            "Undergraduate",
+            "Masters"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Partial funding",
+          "deadline": "2027-04-20",
+          "score": 44
+        },
+        {
+          "title": "Emile Boutmy Scholarship",
+          "destination": "France",
+          "levels": [
+            "Undergraduate",
+            "Masters"
+          ],
+          "fields": [
+            "Public Policy",
+            "Economics",
+            "Law",
+            "Social Sciences",
+            "Business"
+          ],
+          "funding": "Partial funding",
+          "deadline": "2027-02-28",
+          "score": 41
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "query": "Law and public policy opportunities in France",
+      "semantic": true,
+      "notice": null,
+      "tookMs": 94,
+      "results": [
+        {
+          "title": "Emile Boutmy Scholarship",
+          "destination": "France",
+          "levels": [
+            "Undergraduate",
+            "Masters"
+          ],
+          "fields": [
+            "Public Policy",
+            "Economics",
+            "Law",
+            "Social Sciences",
+            "Business"
+          ],
+          "funding": "Partial funding",
+          "deadline": "2027-02-28",
+          "score": 55
+        },
+        {
+          "title": "Eiffel Excellence Scholarship",
+          "destination": "France",
+          "levels": [
+            "Masters",
+            "PhD"
+          ],
+          "fields": [
+            "Engineering",
+            "Economics",
+            "Law",
+            "Political Science",
+            "Environmental Science"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-01-08",
+          "score": 51
+        },
+        {
+          "title": "ARES Belgian Development Cooperation Scholarships",
+          "destination": "Belgium",
+          "levels": [
+            "Masters"
+          ],
+          "fields": [
+            "Development Studies",
+            "Public Health",
+            "Economics",
+            "Environmental Science",
+            "Education"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-01-15",
+          "score": 21
+        },
+        {
+          "title": "Pierre Elliott Trudeau Foundation Scholarship",
+          "destination": "Canada",
+          "levels": [
+            "PhD"
+          ],
+          "fields": [
+            "Social Sciences",
+            "Humanities",
+            "Public Policy",
+            "Environmental Science"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-12-01",
+          "score": 17
+        },
+        {
+          "title": "Weidenfeld-Hoffmann Scholarships",
+          "destination": "United Kingdom",
+          "levels": [
+            "Masters"
+          ],
+          "fields": [
+            "Development Studies",
+            "Public Policy",
+            "Economics",
+            "Environmental Science",
+            "Law"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-01-10",
+          "score": 16
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "query": "Environmental science PhD in Switzerland",
+      "semantic": true,
+      "notice": null,
+      "tookMs": 83,
+      "results": [
+        {
+          "title": "Swiss Government Excellence Scholarships",
+          "destination": "Switzerland",
+          "levels": [
+            "PhD",
+            "Postdoctoral"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-11-30",
+          "score": 61
+        },
+        {
+          "title": "ETH Zurich Excellence Scholarship",
+          "destination": "Switzerland",
+          "levels": [
+            "Masters"
+          ],
+          "fields": [
+            "Engineering",
+            "Computer Science",
+            "Mathematics",
+            "Physics",
+            "Environmental Science"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-12-15",
+          "score": 41
+        },
+        {
+          "title": "Pierre Elliott Trudeau Foundation Scholarship",
+          "destination": "Canada",
+          "levels": [
+            "PhD"
+          ],
+          "fields": [
+            "Social Sciences",
+            "Humanities",
+            "Public Policy",
+            "Environmental Science"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-12-01",
+          "score": 40
+        },
+        {
+          "title": "KAUST Fellowship",
+          "destination": "Saudi Arabia",
+          "levels": [
+            "Masters",
+            "PhD"
+          ],
+          "fields": [
+            "Computer Science",
+            "Engineering",
+            "Life Sciences",
+            "Environmental Science",
+            "Mathematics"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-01-31",
+          "score": 35
+        },
+        {
+          "title": "Taiwan ICDF Scholarship",
+          "destination": "Taiwan",
+          "levels": [
+            "Masters",
+            "PhD"
+          ],
+          "fields": [
+            "Public Health",
+            "Engineering",
+            "Agriculture",
+            "Business",
+            "Environmental Science"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-03-15",
+          "score": 35
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "query": "Scholarships that do not require IELTS",
+      "semantic": true,
+      "notice": null,
+      "tookMs": 79,
+      "results": [
+        {
+          "title": "Reach Oxford Scholarship",
+          "destination": "United Kingdom",
+          "levels": [
+            "Undergraduate"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-02-15",
+          "score": 48
+        },
+        {
+          "title": "Uppsala University IPK Scholarship",
+          "destination": "Sweden",
+          "levels": [
+            "Masters"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Partial funding",
+          "deadline": "2027-02-01",
+          "score": 46
+        },
+        {
+          "title": "Lund University Global Scholarship",
+          "destination": "Sweden",
+          "levels": [
+            "Masters"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Partial funding",
+          "deadline": "2027-01-15",
+          "score": 46
+        },
+        {
+          "title": "Danish Government Scholarship",
+          "destination": "Denmark",
+          "levels": [
+            "Masters"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Partial funding",
+          "deadline": "2027-01-15",
+          "score": 46
+        },
+        {
+          "title": "Edinburgh Global Research Scholarship",
+          "destination": "United Kingdom",
+          "levels": [
+            "PhD"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Tuition waiver",
+          "deadline": "2027-02-01",
+          "score": 46
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "query": "Leadership scholarships at Oxford or Cambridge",
+      "semantic": true,
+      "notice": null,
+      "tookMs": 90,
+      "results": [
+        {
+          "title": "University of Glasgow International Leadership Scholarship",
+          "destination": "United Kingdom",
+          "levels": [
+            "Masters"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Partial funding",
+          "deadline": "2027-04-30",
+          "score": 51
+        },
+        {
+          "title": "Rhodes Scholarship",
+          "destination": "United Kingdom",
+          "levels": [
+            "Masters",
+            "PhD"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-08-31",
+          "score": 50
+        },
+        {
+          "title": "Clarendon Fund Scholarships",
+          "destination": "United Kingdom",
+          "levels": [
+            "Masters",
+            "PhD"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-01-20",
+          "score": 49
+        },
+        {
+          "title": "Gates Cambridge Scholarship",
+          "destination": "United Kingdom",
+          "levels": [
+            "Masters",
+            "PhD"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-01-05",
+          "score": 48
+        },
+        {
+          "title": "Weidenfeld-Hoffmann Scholarships",
+          "destination": "United Kingdom",
+          "levels": [
+            "Masters"
+          ],
+          "fields": [
+            "Development Studies",
+            "Public Policy",
+            "Economics",
+            "Environmental Science",
+            "Law"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-01-10",
+          "score": 48
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "query": "Graduate study in Japan with Japanese language training",
+      "semantic": true,
+      "notice": null,
+      "tookMs": 75,
+      "results": [
+        {
+          "title": "MEXT Japanese Government Scholarship",
+          "destination": "Japan",
+          "levels": [
+            "Undergraduate",
+            "Masters",
+            "PhD"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-04-30",
+          "score": 50
+        },
+        {
+          "title": "KAIST International Student Scholarship",
+          "destination": "South Korea",
+          "levels": [
+            "Undergraduate",
+            "Masters",
+            "PhD"
+          ],
+          "fields": [
+            "Engineering",
+            "Computer Science",
+            "Mathematics",
+            "Physics",
+            "Life Sciences"
+          ],
+          "funding": "Tuition + stipend",
+          "deadline": "2027-03-15",
+          "score": 22
+        },
+        {
+          "title": "Joint Japan/World Bank Graduate Scholarship Program",
+          "destination": "Multiple destinations",
+          "levels": [
+            "Masters"
+          ],
+          "fields": [
+            "Economics",
+            "Public Policy",
+            "Development Studies",
+            "Finance",
+            "Environmental Science"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-02-26",
+          "score": 22
+        },
+        {
+          "title": "Global Korea Scholarship (GKS)",
+          "destination": "South Korea",
+          "levels": [
+            "Undergraduate",
+            "Masters",
+            "PhD"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-03-15",
+          "score": 18
+        },
+        {
+          "title": "Yenching Academy of Peking University Fellowship",
+          "destination": "China",
+          "levels": [
+            "Masters"
+          ],
+          "fields": [
+            "Chinese Studies",
+            "Economics",
+            "International Relations",
+            "History",
+            "Philosophy"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-01-15",
+          "score": 18
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "query": "Scholarships open to refugees or displaced students",
+      "semantic": true,
+      "notice": null,
+      "tookMs": 93,
+      "results": [
+        {
+          "title": "German Academic Refugee Initiative (DAFI)",
+          "destination": "Germany",
+          "levels": [
+            "Undergraduate"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-05-31",
+          "score": 51
+        },
+        {
+          "title": "WUSC Student Refugee Program",
+          "destination": "Canada",
+          "levels": [
+            "Undergraduate"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-02-15",
+          "score": 42
+        },
+        {
+          "title": "Lund University Global Scholarship",
+          "destination": "Sweden",
+          "levels": [
+            "Masters"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Partial funding",
+          "deadline": "2027-01-15",
+          "score": 41
+        },
+        {
+          "title": "Wells Mountain Initiative Scholarship",
+          "destination": "Home country or abroad",
+          "levels": [
+            "Undergraduate"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Partial funding",
+          "deadline": "2027-03-01",
+          "score": 41
+        },
+        {
+          "title": "Czech Government Scholarship",
+          "destination": "Czech Republic",
+          "levels": [
+            "Masters",
+            "PhD"
+          ],
+          "fields": [
+            "Any field"
+          ],
+          "funding": "Fully funded",
+          "deadline": "2027-02-28",
+          "score": 40
+        }
+      ]
+    }
+  ]
+}
