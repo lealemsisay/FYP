@@ -7,7 +7,9 @@ export function LogoMark({ className }: { className?: string }) {
     <img
       src="/edilegna.jpg"
       alt="Edlegna logo"
-      className={cn("h-10 w-auto object-contain", className)}
+      width={1774}
+      height={887}
+      className={cn("w-auto object-contain", className || "h-10")}
     />
   );
 }
