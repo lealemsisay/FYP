@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +11,11 @@ const LOGO_HEIGHT = 887;
 
 export function LogoMark({ className }: { className?: string }) {
   const [enlarged, setEnlarged] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!enlarged) return;
@@ -42,31 +48,35 @@ export function LogoMark({ className }: { className?: string }) {
         />
       </button>
 
-      {enlarged && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Edlegna logo enlarged"
-          onClick={() => setEnlarged(false)}
-          className="fixed inset-0 z-[999] flex cursor-zoom-out items-center justify-center bg-charcoal/70 p-4 backdrop-blur-sm"
-        >
-          <button
-            type="button"
-            aria-label="Minimize Edlegna logo"
+      {enlarged &&
+        mounted &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Edlegna logo enlarged"
             onClick={() => setEnlarged(false)}
-            className="absolute inset-0 cursor-zoom-out"
-          />
-          <div className="relative aspect-square w-[min(88vw,88vh)] overflow-hidden rounded-full border border-cream/20 bg-white p-5 shadow-lift">
-            <img
-              src={LOGO_SRC}
-              alt="Edlegna logo"
-              width={LOGO_WIDTH}
-              height={LOGO_HEIGHT}
-              className="h-full w-full rounded-full object-contain"
+            className="fixed inset-0 z-[2147483647] flex cursor-zoom-out items-center justify-center bg-charcoal/70 p-4 backdrop-blur-sm"
+            style={{ position: "fixed", inset: 0 }}
+          >
+            <button
+              type="button"
+              aria-label="Minimize Edlegna logo"
+              onClick={() => setEnlarged(false)}
+              className="absolute inset-0 cursor-zoom-out"
             />
-          </div>
-        </div>
-      )}
+            <div className="relative aspect-square w-[min(88vw,88vh)] overflow-hidden rounded-full border border-cream/20 bg-white p-5 shadow-lift">
+              <img
+                src={LOGO_SRC}
+                alt="Edlegna logo"
+                width={LOGO_WIDTH}
+                height={LOGO_HEIGHT}
+                className="h-full w-full rounded-full object-contain"
+              />
+            </div>
+          </div>,
+          document.body,
+        )}
     </>
   );
 }
