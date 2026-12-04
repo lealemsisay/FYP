@@ -4,13 +4,14 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail, ShieldCheck, UserRound } from "lucide-react";
+import { GoogleSignInButton } from "@/components/google-sign-in-button";
 
-export function LoginForm({ next }: { next?: string }) {
+export function LoginForm({ next, initialError }: { next?: string; initialError?: string }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(initialError ?? "");
   const router = useRouter();
 
   async function submit(event: React.FormEvent) {
@@ -21,10 +22,15 @@ export function LoginForm({ next }: { next?: string }) {
       const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, next }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Could not sign in.");
+      if (data.requiresTwoFactor) {
+        router.push(data.redirect || `/login/2fa${next ? `?next=${encodeURIComponent(next)}` : ""}`);
+        router.refresh();
+        return;
+      }
       const target =
         next && next.startsWith("/") && !next.startsWith("//")
           ? next
@@ -97,6 +103,16 @@ export function LoginForm({ next }: { next?: string }) {
           >
             {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
+        </div>
+      </div>
+
+      <div className="space-y-3 pt-1">
+        <GoogleSignInButton next={next} />
+        <div className="relative py-1 text-center">
+          <span className="relative z-10 bg-cream px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted/70">
+            or use your email
+          </span>
+          <span className="absolute inset-x-0 top-1/2 h-px bg-line" />
         </div>
       </div>
 

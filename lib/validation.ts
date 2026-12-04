@@ -14,6 +14,7 @@ export const registerSchema = z.object({
 export const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email("Please enter a valid email address."),
   password: z.string().min(1, "Please enter your password."),
+  next: z.string().optional(),
 });
 
 export const profileSchema = z.object({

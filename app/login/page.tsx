@@ -8,11 +8,11 @@ export const metadata = { title: "Sign in" };
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; error?: string }>;
 }) {
   const session = await getSession();
   if (session) redirect(session.role === "admin" ? "/admin" : "/dashboard");
-  const { next } = await searchParams;
+  const { next, error } = await searchParams;
   const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : undefined;
 
   return (
@@ -26,7 +26,7 @@ export default async function LoginPage({
         </>
       }
     >
-      <LoginForm next={safeNext} />
+      <LoginForm next={safeNext} initialError={error} />
     </AuthShell>
   );
 }

@@ -5,6 +5,7 @@ export interface SessionUser {
   email: string;
   fullName: string;
   role: Role;
+  profilePictureUrl?: string | null;
 }
 
 export interface StudentProfile {

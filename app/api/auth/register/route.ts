@@ -11,7 +11,7 @@ export async function POST(request: Request) {
 
   const { fullName, email, password } = parsed.data;
   try {
-    const existing = await query(`SELECT 1 FROM users WHERE email = $1`, [email]);
+    const existing = await query(`SELECT 1 FROM users WHERE lower(email) = $1`, [email]);
     if (existing.rowCount && existing.rowCount > 0) {
       return jsonError("An account with this email already exists.", 409);
     }
@@ -29,8 +29,20 @@ export async function POST(request: Request) {
       email: String(user.email),
       fullName: String(user.full_name),
       role: "student",
+      profilePictureUrl: null,
     });
-    return NextResponse.json({ user: { id: user.id, fullName: user.full_name, email: user.email, role: user.role } }, { status: 201 });
+    return NextResponse.json(
+      {
+        user: {
+          id: user.id,
+          fullName: user.full_name,
+          email: user.email,
+          role: user.role,
+          profilePictureUrl: null,
+        },
+      },
+      { status: 201 },
+    );
   } catch (error) {
     console.error("register failed", error);
     return jsonError("Could not create your account. Please try again.", 500);

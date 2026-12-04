@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail, UserRound } from "lucide-react";
+import { GoogleSignInButton } from "@/components/google-sign-in-button";
 
 export function RegisterForm() {
   const [fullName, setFullName] = useState("");
@@ -78,7 +79,7 @@ export function RegisterForm() {
         </div>
       </div>
       <div>
-        <label htmlFor="email" className="label">University email</label>
+        <label htmlFor="email" className="label">Email address</label>
         <div className="relative">
           <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <input
@@ -87,11 +88,12 @@ export function RegisterForm() {
             required
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            placeholder="you@university.edu"
+            placeholder="you@gmail.com"
             className="input pl-10"
             autoComplete="email"
           />
         </div>
+        <p className="hint">Gmail, Dilla University, other university emails, and any other valid email are accepted.</p>
       </div>
       <div>
         <label htmlFor="password" className="label">Password</label>
@@ -161,6 +163,16 @@ export function RegisterForm() {
           and that final decisions always rest with the scholarship provider.
         </span>
       </label>
+
+      <div className="space-y-3 pt-1">
+        <GoogleSignInButton next="/dashboard" />
+        <div className="relative py-1 text-center">
+          <span className="relative z-10 bg-cream px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted/70">
+            or create with email
+          </span>
+          <span className="absolute inset-x-0 top-1/2 h-px bg-line" />
+        </div>
+      </div>
 
       <button type="submit" disabled={loading} className="btn-primary w-full py-3.5">
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}

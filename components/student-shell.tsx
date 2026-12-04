@@ -38,7 +38,10 @@ const navGroups = [
   },
   {
     label: "Account",
-    items: [{ href: "/profile", label: "Profile", icon: UserRound }],
+    items: [
+      { href: "/profile", label: "Profile", icon: UserRound },
+      { href: "/security", label: "Security", icon: LogOut },
+    ],
   },
 ];
 
@@ -56,7 +59,7 @@ export function StudentShell({
   notifications,
   children,
 }: {
-  session: { fullName: string; email: string };
+  session: { fullName: string; email: string; profilePictureUrl?: string | null };
   completeness: number;
   savedCount: number;
   notifications: NotificationItem[];
@@ -149,7 +152,7 @@ export function StudentShell({
       <div className="border-t border-line p-3.5">
         <div className="flex items-center gap-2.5 rounded-xl p-2">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-forest-soft font-display text-[11px] font-extrabold text-forest">
-            {initials(session.fullName)}
+            {session.profilePictureUrl ? <img src={session.profilePictureUrl} alt="" className="h-full w-full rounded-full object-cover" /> : initials(session.fullName)}
           </span>
           <div className="min-w-0 flex-1">
             <p className="truncate text-[12px] font-bold text-charcoal">{session.fullName}</p>
@@ -203,7 +206,7 @@ export function StudentShell({
             >
               <Menu className="h-4 w-4" />
             </button>
-            <LogoMark className="h-8 w-8 lg:hidden" />
+            <LogoMark className="h-8 w-auto lg:hidden" />
             <div className="hidden items-center gap-2 text-[12px] text-muted lg:flex">
               <span className="font-semibold text-charcoal">Student workspace</span>
               <ChevronRight className="h-3.5 w-3.5" />
@@ -260,7 +263,7 @@ export function StudentShell({
               )}
             </div>
             <span className="hidden h-9 w-9 items-center justify-center rounded-full bg-forest-soft font-display text-[11px] font-extrabold text-forest sm:flex">
-              {initials(session.fullName)}
+              {session.profilePictureUrl ? <img src={session.profilePictureUrl} alt="" className="h-full w-full rounded-full object-cover" /> : initials(session.fullName)}
             </span>
           </div>
         </header>

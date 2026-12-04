@@ -1,19 +1,26 @@
 import { NextResponse } from "next/server";
 import { query } from "@/lib/db";
-import { setSessionCookie, verifyPassword } from "@/lib/auth";
+import {
+  createPendingTwoFactorToken,
+  safeRedirectTarget,
+  setPendingTwoFactorCookie,
+  setSessionCookie,
+  verifyPassword,
+} from "@/lib/auth";
 import { loginSchema } from "@/lib/validation";
 import { firstIssue, jsonError, readJson } from "@/lib/api";
-import type { Role } from "@/lib/types";
+import type { Role, SessionUser } from "@/lib/types";
 
 export async function POST(request: Request) {
   const body = await readJson(request);
   const parsed = loginSchema.safeParse(body);
   if (!parsed.success) return jsonError(firstIssue(parsed.error));
 
-  const { email, password } = parsed.data;
+  const { email, password, next } = parsed.data;
   try {
     const result = await query(
-      `SELECT id, full_name, email, password_hash, role, account_status FROM users WHERE email = $1`,
+      `SELECT id, full_name, email, password_hash, role, account_status, profile_picture_url, totp_enabled
+       FROM users WHERE lower(email) = $1`,
       [email],
     );
     const user = result.rows[0];
@@ -21,19 +28,39 @@ export async function POST(request: Request) {
     if (user.account_status !== "active") {
       return jsonError("This account is disabled. Please contact an administrator.", 403);
     }
+    // Google-only accounts have no password and must use Google OAuth.
+    if (!user.password_hash) return jsonError("Email or password is incorrect.", 401);
     const valid = await verifyPassword(password, String(user.password_hash));
     if (!valid) return jsonError("Email or password is incorrect.", 401);
 
-    const role = user.role as Role;
-    await setSessionCookie({
+    const sessionUser: SessionUser = {
       userId: String(user.id),
       email: String(user.email),
       fullName: String(user.full_name),
-      role,
-    });
+      role: user.role as Role,
+      profilePictureUrl: user.profile_picture_url ? String(user.profile_picture_url) : null,
+    };
+    const destination = safeRedirectTarget(next, sessionUser.role === "admin" ? "/admin" : "/dashboard");
+
+    if (user.totp_enabled) {
+      const pending = await createPendingTwoFactorToken(sessionUser);
+      await setPendingTwoFactorCookie(pending);
+      return NextResponse.json({
+        requiresTwoFactor: true,
+        redirect: `/login/2fa?next=${encodeURIComponent(destination)}`,
+      });
+    }
+
+    await setSessionCookie(sessionUser);
     return NextResponse.json({
-      user: { id: user.id, fullName: user.full_name, email: user.email, role },
-      redirect: role === "admin" ? "/admin" : "/dashboard",
+      user: {
+        id: sessionUser.userId,
+        fullName: sessionUser.fullName,
+        email: sessionUser.email,
+        role: sessionUser.role,
+        profilePictureUrl: sessionUser.profilePictureUrl,
+      },
+      redirect: destination,
     });
   } catch (error) {
     console.error("login failed", error);

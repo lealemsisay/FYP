@@ -10,6 +10,7 @@ DROP TABLE IF EXISTS scholarship_documents CASCADE;
 DROP TABLE IF EXISTS scholarship_benefits CASCADE;
 DROP TABLE IF EXISTS scholarship_eligibility CASCADE;
 DROP TABLE IF EXISTS scholarships CASCADE;
+DROP TABLE IF EXISTS oauth_accounts CASCADE;
 DROP TABLE IF EXISTS student_profiles CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
 
@@ -17,11 +18,27 @@ CREATE TABLE users (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   full_name text NOT NULL,
   email text NOT NULL UNIQUE,
-  password_hash text NOT NULL,
+  password_hash text,
   role text NOT NULL DEFAULT 'student' CHECK (role IN ('student', 'admin')),
   account_status text NOT NULL DEFAULT 'active' CHECK (account_status IN ('active', 'disabled')),
+  profile_picture_url text,
+  totp_secret text,
+  totp_enabled boolean NOT NULL DEFAULT false,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE oauth_accounts (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  provider text NOT NULL CHECK (provider IN ('google')),
+  provider_account_id text NOT NULL,
+  email text,
+  name text,
+  picture_url text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (provider, provider_account_id)
 );
 
 CREATE TABLE student_profiles (
@@ -134,3 +151,6 @@ CREATE INDEX idx_documents_scholarship ON scholarship_documents(scholarship_id);
 CREATE INDEX idx_bookmarks_user ON bookmarks(user_id);
 CREATE INDEX idx_history_user ON search_history(user_id, created_at DESC);
 CREATE INDEX idx_users_email ON users(email);
+CREATE UNIQUE INDEX idx_users_email_lower ON users(lower(email));
+CREATE INDEX idx_oauth_accounts_user ON oauth_accounts(user_id);
+CREATE INDEX idx_oauth_accounts_provider_email ON oauth_accounts(provider, email);

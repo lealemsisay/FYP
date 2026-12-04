@@ -12,7 +12,7 @@ The interface follows the Edlegna brand system: Forest Green `#0B6D4F`, Teal `#1
 ## 1. What the system does
 
 ### Student experience
-- Register and sign in with secure, HTTP-only JWT sessions.
+- Register and sign in with secure, HTTP-only JWT sessions, real Google OAuth, and optional Google Authenticator 2FA.
 - Maintain an optional academic and personal profile (university, field, level, GPA, nationality, destinations, interests, English test, bio).
 - Search in plain language, e.g. _"fully funded AI master's in Germany for an Ethiopian student"_.
 - Filter by study level, destination, field of study, funding type, and deadline window.
@@ -62,7 +62,7 @@ Browser (React 19 / Next.js 16 App Router)
 | Icons / fonts | lucide-react, Manrope, DM Sans |
 | Backend | Next.js Route Handlers, Zod validation |
 | Database | PostgreSQL 18, `pg` (raw SQL) |
-| Auth | `jose` JWT in an HTTP-only cookie, `bcryptjs` password hashing |
+| Auth | `jose` JWT in an HTTP-only cookie, `bcryptjs` password hashing, Google OAuth 2.0 + PKCE, optional TOTP (Google Authenticator) |
 | AI service | Python 3.13+ (tested on 3.15), FastAPI, Uvicorn |
 | Semantic model | `sentence-transformers/all-MiniLM-L6-v2` (384 dimensions, CPU) |
 | AI dependencies | `sentence-transformers==6.3.0`, `torch`, `numpy` |
@@ -95,7 +95,16 @@ AI_SERVICE_URL=http://127.0.0.1:8001
 AI_MODEL_NAME=sentence-transformers/all-MiniLM-L6-v2
 AI_TIMEOUT_MS=30000
 NEXT_PUBLIC_APP_URL=http://localhost:3000
+
+# Google OAuth 2.0 (real sign-in / account linking; no simulated button)
+GOOGLE_CLIENT_ID=your-google-oauth-client-id
+GOOGLE_CLIENT_SECRET=your-google-oauth-client-secret
+GOOGLE_REDIRECT_URI=http://localhost:3000/api/auth/google/callback
 ```
+
+**Google OAuth setup:** create a Google Cloud OAuth 2.0 Web application credential, add `http://localhost:3000` as an authorized JavaScript origin and `http://localhost:3000/api/auth/google/callback` as an authorized redirect URI, then set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. The app requests `openid email profile`, verifies Google's signed ID token/JWKS, accepts `@gmail.com`, Dilla University, other university, and any other verified Google email, and does **not** apply a `hd`/domain restriction. Google users are not required to create a separate password. With PKCE state validation, `oauth_accounts` records link Google `sub` to one Edlegna user; verified-email matches link existing accounts without creating duplicates. Google access/refresh tokens are not stored; logout clears the app session.
+
+**Optional Google Authenticator 2FA:** open `/security`, enable Google Authenticator, scan the QR code (or copy the manual key), verify a 6-digit TOTP code, and disable it later with a current code. TOTP secrets are encrypted at rest with `AUTH_SECRET`; Google Authenticator is additional 2FA, not a replacement for Google OAuth. A short-lived pending-2FA cookie requires `/api/auth/2fa/verify` before the real session is issued.
 
 ### 4.2 Create and seed the database
 
@@ -263,8 +272,8 @@ The UI includes the disclaimer: _"Eligibility results are guidance only. Always 
 
 | ID | Requirement | Implementation |
 | --- | --- | --- |
-| FR-01 | Student registration | `/register`, `POST /api/auth/register`, Zod validation, bcrypt hashing |
-| FR-02 | User login | `/login`, `POST /api/auth/login`, JWT session cookie, role-aware redirects |
+| FR-01 | Student registration | `/register`, `POST /api/auth/register`, Zod validation, bcrypt hashing, real Google OAuth + `/security` Google linking |
+| FR-02 | User login | `/login`, `POST /api/auth/login`, JWT session cookie, role-aware redirects, real Google OAuth + optional Google Authenticator 2FA |
 | FR-03 | Profile management | `/profile`, `GET/PUT /api/profile`, optional fields, completeness meter |
 | FR-04 | Scholarship registration | `/admin/scholarships/new`, `POST /api/scholarships` |
 | FR-05 | Scholarship updating | `/admin/scholarships/[id]/edit`, `PATCH /api/scholarships/[id]` |
@@ -362,8 +371,10 @@ Report strengths and limitations honestly. Do not claim verified real-world scho
 
 ## 12. Security and privacy
 
-- Passwords are hashed with bcrypt (cost 12 for registered users, 10 for seeded demo users).
-- Sessions are signed JWTs (`HS256`) stored in HTTP-only, SameSite=Lax cookies; production adds `Secure`.
+- Passwords are hashed with bcrypt (cost 12 for registered users, 10 for seeded demo users); Google-only users have no separate password.
+- Sessions are signed JWTs (`HS256`) stored in HTTP-only, SameSite=Lax cookies; production adds `Secure`. Logout clears session and pending-2FA cookies.
+- Google OAuth uses real authorization-code exchange, PKCE, signed ID-token verification, `openid email profile`, no domain restriction, no Google token storage, `oauth_accounts`, verified-email account linking, and no duplicate users.
+- Optional Google Authenticator 2FA uses SHA-1 TOTP (6 digits, 30s), encrypted secrets, QR + manual key, enable/disable in `/security`, and pending-2FA before session issuance.
 - Role checks run in server layouts and every privileged API route.
 - All write payloads are validated with Zod.
 - SQL uses parameterised queries throughout.

@@ -15,7 +15,11 @@ export default async function StudentLayout({ children }: { children: React.Reac
 
   return (
     <StudentShell
-      session={{ fullName: session.fullName, email: session.email }}
+      session={{
+        fullName: session.fullName,
+        email: session.email,
+        profilePictureUrl: session.profilePictureUrl ?? null,
+      }}
       completeness={profileCompleteness(profile)}
       savedCount={savedCount}
       notifications={notifications}
