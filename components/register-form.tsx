@@ -171,7 +171,7 @@ export function RegisterForm() {
       <p className="pt-1 text-center text-[11px] text-muted">
         Already have an account?{" "}
         <Link href="/login" className="font-bold text-forest hover:underline">
-          Sign in
+          Sign In
         </Link>
       </p>
     </form>

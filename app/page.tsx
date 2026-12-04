@@ -71,14 +71,14 @@ const resources = [
     icon: HelpCircle,
     title: "Eligibility explained",
     text: "Understand satisfied, not satisfied and unknown — and why missing data is never treated as a rejection.",
-    href: "#eligibility",
+    href: "/resources",
     label: "Read the guide",
   },
   {
     icon: Globe2,
     title: "Study destinations",
     text: "Compare funding, deadlines and requirements across the UK, Europe, North America, Asia and Africa.",
-    href: "#scholarships",
+    href: "/scholarships",
     label: "Browse opportunities",
   },
 ];
@@ -136,7 +136,7 @@ export default async function HomePage() {
                 <Link href="/register" className="btn-primary px-6 py-3.5 text-[15px]">
                   Get Started <ArrowRight className="h-4 w-4" />
                 </Link>
-                <Link href="#scholarships" className="btn-secondary px-6 py-3.5 text-[15px]">
+                <Link href="/scholarships" className="btn-secondary px-6 py-3.5 text-[15px]">
                   <Search className="h-4 w-4" /> Explore scholarships
                 </Link>
               </div>
@@ -196,7 +196,7 @@ export default async function HomePage() {
                   eligibility results and personalised recommendations.
                 </p>
               </div>
-              <Link href="/register" className="btn-secondary btn-sm shrink-0">
+              <Link href="/scholarships" className="btn-secondary btn-sm shrink-0">
                 View all opportunities <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
@@ -265,7 +265,7 @@ export default async function HomePage() {
                 </p>
                 <div className="mt-8 grid grid-cols-2 gap-5 border-t border-cream/15 pt-6">
                   <div>
-                    <p className="font-display text-2xl font-extrabold">82+</p>
+                    <p className="font-display text-2xl font-extrabold">{stats.scholarships}+</p>
                     <p className="text-[11px] text-cream/55">Curated records</p>
                   </div>
                   <div>
@@ -421,7 +421,7 @@ export default async function HomePage() {
                   href="/login"
                   className="btn border border-cream/25 bg-transparent px-6 py-3.5 text-cream hover:bg-cream/10"
                 >
-                  Sign in
+                  Sign In
                 </Link>
               </div>
             </div>

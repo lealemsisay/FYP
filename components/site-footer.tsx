@@ -27,17 +27,17 @@ export function SiteFooter() {
           <div>
             <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-cream/45">Explore</h4>
             <ul className="mt-4 space-y-2.5 text-sm text-cream/70">
-              <li><Link href="/#scholarships" className="transition hover:text-cream">Scholarships</Link></li>
+              <li><Link href="/scholarships" className="transition hover:text-cream">Scholarships</Link></li>
               <li><Link href="/#how-it-works" className="transition hover:text-cream">How it works</Link></li>
-              <li><Link href="/#about" className="transition hover:text-cream">Why Edlegna</Link></li>
-              <li><Link href="/#resources" className="transition hover:text-cream">Resources</Link></li>
+              <li><Link href="/about" className="transition hover:text-cream">Why Edlegna</Link></li>
+              <li><Link href="/resources" className="transition hover:text-cream">Resources</Link></li>
             </ul>
           </div>
           <div>
             <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-cream/45">For students</h4>
             <ul className="mt-4 space-y-2.5 text-sm text-cream/70">
               <li><Link href="/register" className="transition hover:text-cream">Create account</Link></li>
-              <li><Link href="/login" className="transition hover:text-cream">Sign in</Link></li>
+              <li><Link href="/login" className="transition hover:text-cream">Sign In</Link></li>
               <li><Link href="/dashboard" className="transition hover:text-cream">Dashboard</Link></li>
               <li><Link href="/bookmarks" className="transition hover:text-cream">Saved scholarships</Link></li>
             </ul>
@@ -45,8 +45,8 @@ export function SiteFooter() {
           <div>
             <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-cream/45">Project</h4>
             <ul className="mt-4 space-y-2.5 text-sm text-cream/70">
-              <li><Link href="/#about" className="transition hover:text-cream">About the project</Link></li>
-              <li><Link href="/#resources" className="transition hover:text-cream">Eligibility guide</Link></li>
+              <li><Link href="/about" className="transition hover:text-cream">About the project</Link></li>
+              <li><Link href="/resources" className="transition hover:text-cream">Eligibility guide</Link></li>
               <li>
                 <a
                   href="https://github.com"

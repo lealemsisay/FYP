@@ -213,6 +213,15 @@ export async function getRelatedScholarships(
   return result.rows.map(mapScholarship);
 }
 
+export async function getPublicScholarships() {
+  const result = await query(
+    `SELECT ${SCHOLARSHIP_SELECT} FROM scholarships
+     WHERE status = 'active' AND (application_deadline IS NULL OR application_deadline >= CURRENT_DATE)
+     ORDER BY application_deadline ASC NULLS LAST, created_at DESC`,
+  );
+  return result.rows.map(mapScholarship);
+}
+
 export async function getFeaturedScholarships(limit = 6) {
   const result = await query(
     `SELECT ${SCHOLARSHIP_SELECT} FROM scholarships

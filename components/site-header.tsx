@@ -8,9 +8,9 @@ import { cn } from "@/lib/utils";
 
 const links = [
   { href: "/#top", label: "Home" },
-  { href: "/#scholarships", label: "Scholarships" },
-  { href: "/#about", label: "About" },
-  { href: "/#resources", label: "Resources" },
+  { href: "/scholarships", label: "Scholarships" },
+  { href: "/about", label: "About" },
+  { href: "/resources", label: "Resources" },
 ];
 
 export function SiteHeader({
@@ -43,7 +43,7 @@ export function SiteHeader({
           ) : (
             <>
               <Link href="/login" className="btn-ghost">
-                Sign in
+                Sign In
               </Link>
               <Link href="/register" className="btn-primary btn-sm">
                 Get started <ArrowRight className="h-4 w-4" />
@@ -86,7 +86,7 @@ export function SiteHeader({
             ) : (
               <>
                 <Link href="/login" className="btn-secondary flex-1" onClick={() => setOpen(false)}>
-                  Sign in
+                  Sign In
                 </Link>
                 <Link href="/register" className="btn-primary flex-1" onClick={() => setOpen(false)}>
                   Get started

@@ -76,7 +76,7 @@ export default async function ScholarshipDetailPage({
         <div className="border-b border-line bg-white/60">
           <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 lg:px-8">
             <Link
-              href={isStudent ? "/search" : "/#scholarships"}
+              href={isStudent ? "/search" : "/scholarships"}
               className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-muted transition hover:text-forest"
             >
               <ArrowLeft className="h-3.5 w-3.5" /> {isStudent ? "Back to search" : "All scholarships"}
@@ -224,7 +224,7 @@ export default async function ScholarshipDetailPage({
                   <div className="mt-4 flex items-center gap-2 rounded-xl bg-forest-soft px-4 py-3 text-[12px] font-semibold text-forest">
                     <Sparkles className="h-4 w-4" />
                     <Link href="/login" className="hover:underline">
-                      Sign in
+                      Sign In
                     </Link>{" "}
                     to see which requirements your profile meets.
                   </div>
