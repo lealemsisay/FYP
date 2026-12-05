@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import type { StudentProfile } from "@/lib/types";
 import { clamp } from "@/lib/utils";
+import { csrfFetch } from "@/lib/csrf-client";
 
 const LEVELS = ["Undergraduate", "Masters", "PhD", "Diploma", "Postdoctoral"];
 const ENGLISH_TESTS = ["IELTS", "TOEFL", "Duolingo", "PTE", "Other"];
@@ -232,7 +233,7 @@ export function ProfileForm({
 
     setSaving(true);
     try {
-      const response = await fetch("/api/profile", {
+      const response = await csrfFetch("/api/profile", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

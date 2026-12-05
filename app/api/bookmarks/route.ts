@@ -3,6 +3,7 @@ import { query } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { getBookmarkedScholarships, getSavedCount } from "@/lib/scholarships";
 import { jsonError, readJson } from "@/lib/api";
+import { validateCsrfRequest } from "@/lib/csrf";
 
 export async function GET() {
   const session = await getSession();
@@ -13,6 +14,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  if (!(await validateCsrfRequest(request))) return jsonError("Invalid CSRF token.", 403);
   const session = await getSession();
   if (!session) return jsonError("Please sign in to save scholarships.", 401);
   if (session.role !== "student") return jsonError("Student access only.", 403);
@@ -39,6 +41,7 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  if (!(await validateCsrfRequest(request))) return jsonError("Invalid CSRF token.", 403);
   const session = await getSession();
   if (!session) return jsonError("Please sign in to continue.", 401);
   if (session.role !== "student") return jsonError("Student access only.", 403);

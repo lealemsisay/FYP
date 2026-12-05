@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { csrfFetch } from "@/lib/csrf-client";
 import { Loader2, PowerOff } from "lucide-react";
 
 export function DeactivateScholarshipButton({
@@ -32,7 +33,7 @@ export function DeactivateScholarshipButton({
     setLoading(true);
     setError("");
     try {
-      const response = await fetch(`/api/scholarships/${scholarshipId}`, { method: "DELETE" });
+      const response = await csrfFetch(`/api/scholarships/${scholarshipId}`, { method: "DELETE" });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Could not deactivate this scholarship.");
       router.refresh();

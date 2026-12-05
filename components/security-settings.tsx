@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CheckCircle2, Copy, KeyRound, Loader2, ShieldCheck, Smartphone } from "lucide-react";
+import { csrfFetch } from "@/lib/csrf-client";
 
 export function SecuritySettings({
   totpEnabled,
@@ -25,7 +26,7 @@ export function SecuritySettings({
     setError("");
     setMessage("");
     try {
-      const response = await fetch("/api/auth/2fa/setup", { method: "POST" });
+      const response = await csrfFetch("/api/auth/2fa/setup", { method: "POST" });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Could not start two-factor setup.");
       setSetup(data);
@@ -41,7 +42,7 @@ export function SecuritySettings({
     setError("");
     setMessage("");
     try {
-      const response = await fetch("/api/auth/2fa/enable", {
+      const response = await csrfFetch("/api/auth/2fa/enable", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code }),
@@ -64,7 +65,7 @@ export function SecuritySettings({
     setError("");
     setMessage("");
     try {
-      const response = await fetch("/api/auth/2fa/disable", {
+      const response = await csrfFetch("/api/auth/2fa/disable", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code: disableCode }),

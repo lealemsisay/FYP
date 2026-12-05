@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 
 export function jsonError(message: string, status = 400, extra?: Record<string, unknown>) {
-  return NextResponse.json({ error: message, ...extra }, { status });
+  const safeMessage = process.env.NODE_ENV === "production" && status >= 500 ? "Something went wrong. Please try again." : message;
+  return NextResponse.json({ error: safeMessage, ...extra }, { status, headers: { "Cache-Control": "no-store" } });
 }
 
 export function jsonOk(data: unknown, status = 200) {
-  return NextResponse.json(data, { status });
+  return NextResponse.json(data, { status, headers: { "Cache-Control": "no-store" } });
 }
 
 export async function readJson(request: Request): Promise<Record<string, unknown>> {

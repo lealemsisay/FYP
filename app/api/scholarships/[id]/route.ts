@@ -5,6 +5,8 @@ import { getSession } from "@/lib/auth";
 import { getScholarshipDetails } from "@/lib/scholarships";
 import { scholarshipSchema, type ScholarshipInput } from "@/lib/validation";
 import { firstIssue, jsonError, readJson } from "@/lib/api";
+import { validateCsrfRequest } from "@/lib/csrf";
+import { enforceRateLimit, rateLimitConfig, RATE_LIMIT_DEFAULTS, authRateLimitKey } from "@/lib/rate-limit";
 
 async function replaceChildren(client: PoolClient, scholarshipId: string, data: ScholarshipInput) {
   await client.query(`DELETE FROM scholarship_benefits WHERE scholarship_id = $1`, [scholarshipId]);
@@ -44,16 +46,21 @@ async function replaceChildren(client: PoolClient, scholarshipId: string, data: 
 
 type RouteContext = { params: Promise<{ id: string }> };
 
-export async function GET(_request: Request, context: RouteContext) {
+export async function GET(request: Request, context: RouteContext) {
   const { id } = await context.params;
   const session = await getSession();
+  const limited = await enforceRateLimit({ key: authRateLimitKey("scholarship", request, session?.userId), ...rateLimitConfig("SCHOLARSHIP", RATE_LIMIT_DEFAULTS.SCHOLARSHIP) });
+  if (limited) return limited;
   const details = await getScholarshipDetails(id, session?.role === "admin");
   if (!details) return jsonError("Scholarship not found.", 404);
   return NextResponse.json({ scholarship: details });
 }
 
 export async function PATCH(request: Request, context: RouteContext) {
+  if (!(await validateCsrfRequest(request))) return jsonError("Invalid CSRF token.", 403);
   const session = await getSession();
+  const limited = await enforceRateLimit({ key: authRateLimitKey("scholarship", request, session?.userId), ...rateLimitConfig("SCHOLARSHIP", RATE_LIMIT_DEFAULTS.SCHOLARSHIP) });
+  if (limited) return limited;
   if (!session) return jsonError("Please sign in to continue.", 401);
   if (session.role !== "admin") return jsonError("Administrator access required.", 403);
   const { id } = await context.params;
@@ -109,8 +116,11 @@ export async function PATCH(request: Request, context: RouteContext) {
   }
 }
 
-export async function DELETE(_request: Request, context: RouteContext) {
+export async function DELETE(request: Request, context: RouteContext) {
+  if (!(await validateCsrfRequest(request))) return jsonError("Invalid CSRF token.", 403);
   const session = await getSession();
+  const limited = await enforceRateLimit({ key: authRateLimitKey("scholarship", request, session?.userId), ...rateLimitConfig("SCHOLARSHIP", RATE_LIMIT_DEFAULTS.SCHOLARSHIP) });
+  if (limited) return limited;
   if (!session) return jsonError("Please sign in to continue.", 401);
   if (session.role !== "admin") return jsonError("Administrator access required.", 403);
   const { id } = await context.params;

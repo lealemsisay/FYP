@@ -23,6 +23,7 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { csrfFetch } from "@/lib/csrf-client";
 
 const LEVELS = ["Undergraduate", "Masters", "PhD", "Diploma", "Postdoctoral"];
 const FUNDING_TYPES = ["Fully funded", "Partial funding", "Tuition waiver", "Tuition + stipend"];
@@ -366,7 +367,7 @@ export function ScholarshipForm({ initial }: { initial: ScholarshipFormInitial }
 
     setSaving(true);
     try {
-      const response = await fetch(editing ? `/api/scholarships/${initial.id}` : "/api/scholarships", {
+      const response = await csrfFetch(editing ? `/api/scholarships/${initial.id}` : "/api/scholarships", {
         method: editing ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

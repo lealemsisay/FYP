@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   Bell,
@@ -20,6 +20,7 @@ import {
 import { Logo, LogoMark } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cn, firstName, initials } from "@/lib/utils";
+import { csrfFetch } from "@/lib/csrf-client";
 
 const navGroups = [
   {
@@ -67,16 +68,20 @@ export function StudentShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
+
   const [mobileOpen, setMobileOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
   async function logout() {
     setLoggingOut(true);
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/");
-    router.refresh();
+    try {
+      const response = await csrfFetch("/api/auth/logout", { method: "POST" });
+      if (!response.ok) throw new Error("Logout failed");
+      window.location.replace("/");
+    } catch {
+      setLoggingOut(false);
+    }
   }
 
   const sidebar = (

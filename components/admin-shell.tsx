@@ -18,6 +18,7 @@ import {
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cn, initials } from "@/lib/utils";
+import { csrfFetch } from "@/lib/csrf-client";
 
 const nav = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
@@ -44,9 +45,13 @@ export function AdminShell({
 
   async function logout() {
     setLoggingOut(true);
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/");
-    router.refresh();
+    try {
+      const response = await csrfFetch("/api/auth/logout", { method: "POST" });
+      if (!response.ok) throw new Error("Logout failed");
+      window.location.replace("/");
+    } catch {
+      setLoggingOut(false);
+    }
   }
 
   const sidebar = (

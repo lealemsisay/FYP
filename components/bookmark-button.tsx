@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bookmark, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { csrfFetch } from "@/lib/csrf-client";
 
 export function BookmarkButton({
   scholarshipId,
@@ -25,7 +26,7 @@ export function BookmarkButton({
     setLoading(true);
     setError("");
     try {
-      const response = await fetch("/api/bookmarks", {
+      const response = await csrfFetch("/api/bookmarks", {
         method: bookmarked ? "DELETE" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ scholarshipId }),

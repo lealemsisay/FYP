@@ -17,6 +17,7 @@ import {
   exchangeGoogleCode,
   verifyGoogleIdToken,
 } from "@/lib/oauth";
+import { enforceRateLimit, rateLimitConfig, RATE_LIMIT_DEFAULTS, authRateLimitKey } from "@/lib/rate-limit";
 import type { Role, SessionUser } from "@/lib/types";
 
 function clearOAuthCookies(store: Awaited<ReturnType<typeof cookies>>) {
@@ -38,14 +39,20 @@ function clearOAuthCookies(store: Awaited<ReturnType<typeof cookies>>) {
 }
 
 function oauthError(message: string, next = "/login") {
+  const safeMessage = process.env.NODE_ENV === "production" ? "Google sign-in failed. Please try again." : message;
   return NextResponse.redirect(
-    `${appBaseUrl()}${next}?error=${encodeURIComponent(message)}`,
+    `${appBaseUrl()}${next}?error=${encodeURIComponent(safeMessage)}`,
   );
 }
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const store = await cookies();
+  const limited = await enforceRateLimit({
+    key: authRateLimitKey("google_oauth_callback", request, url.searchParams.get("state")),
+    ...rateLimitConfig("GOOGLE_OAUTH_CALLBACK", RATE_LIMIT_DEFAULTS.GOOGLE_OAUTH_CALLBACK),
+  });
+  if (limited) return limited;
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
   const oauthErrorParam = url.searchParams.get("error");

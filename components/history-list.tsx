@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2, RotateCcw, Search, Trash2 } from "lucide-react";
 import { formatDate } from "@/lib/utils";
+import { csrfFetch } from "@/lib/csrf-client";
 
 interface HistoryItem {
   id: string;
@@ -35,7 +36,7 @@ export function HistoryList({ history }: { history: HistoryItem[] }) {
     setBusy(id ?? "all");
     setError("");
     try {
-      const response = await fetch(`/api/history${id ? `?id=${id}` : ""}`, { method: "DELETE" });
+      const response = await csrfFetch(`/api/history${id ? `?id=${id}` : ""}`, { method: "DELETE" });
       if (!response.ok) throw new Error("Could not update your history.");
       router.refresh();
     } catch (err) {

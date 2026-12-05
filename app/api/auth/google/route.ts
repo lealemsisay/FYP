@@ -12,9 +12,15 @@ import {
   googleOAuthConfigured,
   randomOAuthToken,
 } from "@/lib/oauth";
+import { enforceRateLimit, rateLimitConfig, RATE_LIMIT_DEFAULTS, authRateLimitKey } from "@/lib/rate-limit";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
+  const limited = await enforceRateLimit({
+    key: authRateLimitKey("google_oauth_init", request),
+    ...rateLimitConfig("GOOGLE_OAUTH_INIT", RATE_LIMIT_DEFAULTS.GOOGLE_OAUTH_INIT),
+  });
+  if (limited) return limited;
   const link = url.searchParams.get("link") === "1";
   const next = safeRedirectTarget(url.searchParams.get("next"), link ? "/security" : "/dashboard");
 

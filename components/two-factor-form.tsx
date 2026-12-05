@@ -2,11 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ArrowLeft, Loader2, ShieldCheck } from "lucide-react";
+import { csrfFetch } from "@/lib/csrf-client";
 
 export function TwoFactorForm({ next }: { next?: string }) {
-  const router = useRouter();
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -16,15 +15,16 @@ export function TwoFactorForm({ next }: { next?: string }) {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch("/api/auth/2fa/verify", {
+      const response = await csrfFetch("/api/auth/2fa/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code, next }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Invalid authenticator code.");
-      router.push(data.redirect || "/dashboard");
-      router.refresh();
+      // Full document navigation once; do not combine router.push + router.refresh
+      // on /login/2fa, which can reload the 2FA page or duplicate navigation.
+      window.location.replace(data.redirect || "/dashboard");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Invalid authenticator code.");
     } finally {

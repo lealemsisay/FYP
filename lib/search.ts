@@ -408,7 +408,8 @@ export async function searchScholarships(options: SearchOptions = {}): Promise<S
     deadline: options.filters?.deadline?.trim() ?? "",
     funding: options.filters?.funding?.trim() ?? "",
   };
-  const limit = Math.min(Math.max(options.limit ?? 12, 1), 60);
+  const requestedLimit = Number.isFinite(options.limit) ? (options.limit ?? 12) : 12;
+  const limit = Math.min(Math.max(Math.trunc(requestedLimit), 1), 60);
 
   let profile = options.profile;
   if (profile === undefined && options.userId) {

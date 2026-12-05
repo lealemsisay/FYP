@@ -6,6 +6,8 @@ export interface SessionUser {
   fullName: string;
   role: Role;
   profilePictureUrl?: string | null;
+  sessionId?: string;
+  jti?: string;
 }
 
 export interface StudentProfile {

@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Manrope } from "next/font/google";
+import { validateAuthEnvironment } from "@/lib/env";
 import "./globals.css";
+
+validateAuthEnvironment();
 
 const manrope = Manrope({
   subsets: ["latin"],

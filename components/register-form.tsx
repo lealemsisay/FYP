@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail, UserRound } from "lucide-react";
 import { GoogleSignInButton } from "@/components/google-sign-in-button";
+import { csrfFetch } from "@/lib/csrf-client";
 
 export function RegisterForm() {
   const [fullName, setFullName] = useState("");
@@ -39,7 +40,7 @@ export function RegisterForm() {
     }
     setLoading(true);
     try {
-      const response = await fetch("/api/auth/register", {
+      const response = await csrfFetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ fullName, email, password }),

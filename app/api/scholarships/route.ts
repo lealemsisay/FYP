@@ -6,6 +6,8 @@ import { getSession } from "@/lib/auth";
 import { scholarshipSchema, type ScholarshipInput } from "@/lib/validation";
 import { firstIssue, jsonError, readJson } from "@/lib/api";
 import { slugify } from "@/lib/utils";
+import { validateCsrfRequest } from "@/lib/csrf";
+import { enforceRateLimit, rateLimitConfig, RATE_LIMIT_DEFAULTS, authRateLimitKey } from "@/lib/rate-limit";
 
 async function uniqueSlug(title: string) {
   const base = slugify(title) || "scholarship";
@@ -57,6 +59,8 @@ async function replaceChildren(client: PoolClient, scholarshipId: string, data: 
 
 export async function GET(request: Request) {
   const session = await getSession();
+  const limited = await enforceRateLimit({ key: authRateLimitKey("scholarship", request, session?.userId), ...rateLimitConfig("SCHOLARSHIP", RATE_LIMIT_DEFAULTS.SCHOLARSHIP) });
+  if (limited) return limited;
   const url = new URL(request.url);
   const q = url.searchParams.get("q")?.trim() ?? "";
   const includeInactive = session?.role === "admin";
@@ -73,7 +77,10 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  if (!(await validateCsrfRequest(request))) return jsonError("Invalid CSRF token.", 403);
   const session = await getSession();
+  const limited = await enforceRateLimit({ key: authRateLimitKey("scholarship", request, session?.userId), ...rateLimitConfig("SCHOLARSHIP", RATE_LIMIT_DEFAULTS.SCHOLARSHIP) });
+  if (limited) return limited;
   if (!session) return jsonError("Please sign in to continue.", 401);
   if (session.role !== "admin") return jsonError("Administrator access required.", 403);
 

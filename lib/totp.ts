@@ -7,6 +7,7 @@ import {
   timingSafeEqual,
 } from "node:crypto";
 import QRCode from "qrcode";
+import { totpEncryptionKey } from "@/lib/env";
 
 const BASE32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 const TOTP_STEP_SECONDS = 30;
@@ -63,9 +64,8 @@ function constantTimeEqual(a: string, b: string) {
 }
 
 function encryptionKey() {
-  const secret = process.env.AUTH_SECRET;
-  if (!secret) throw new Error("AUTH_SECRET is not configured");
-  return createHash("sha256").update(secret).digest();
+  // Dedicated TOTP key, separate from JWT signing; local dev falls back to AUTH_SECRET.
+  return createHash("sha256").update(totpEncryptionKey()).digest();
 }
 
 export function generateTotpSecret() {

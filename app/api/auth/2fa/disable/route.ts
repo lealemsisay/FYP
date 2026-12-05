@@ -2,11 +2,16 @@ import { NextResponse } from "next/server";
 import { query } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { jsonError, readJson } from "@/lib/api";
+import { validateCsrfRequest } from "@/lib/csrf";
+import { enforceRateLimit, rateLimitConfig, RATE_LIMIT_DEFAULTS } from "@/lib/rate-limit";
 import { verifyEncryptedTotpSecret } from "@/lib/totp";
 
 export async function POST(request: Request) {
+  if (!(await validateCsrfRequest(request))) return jsonError("Invalid CSRF token.", 403);
   const session = await getSession();
   if (!session) return jsonError("Please sign in to continue.", 401);
+  const limited = await enforceRateLimit({ key: `totp_disable:${session.userId}`, ...rateLimitConfig("TOTP_SETUP", RATE_LIMIT_DEFAULTS.TOTP_SETUP) });
+  if (limited) return limited;
   const body = (await readJson(request).catch(() => ({}))) as { code?: string };
   const code = String(body.code ?? "").trim();
   if (!code) return jsonError("Enter the 6-digit code from your authenticator app.");

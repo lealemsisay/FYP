@@ -4,6 +4,7 @@ import { getSession } from "@/lib/auth";
 import { profileSchema } from "@/lib/validation";
 import { firstIssue, jsonError, readJson } from "@/lib/api";
 import { getProfile } from "@/lib/scholarships";
+import { validateCsrfRequest } from "@/lib/csrf";
 
 export async function GET() {
   const session = await getSession();
@@ -14,6 +15,7 @@ export async function GET() {
 }
 
 export async function PUT(request: Request) {
+  if (!(await validateCsrfRequest(request))) return jsonError("Invalid CSRF token.", 403);
   const session = await getSession();
   if (!session) return jsonError("Please sign in to continue.", 401);
   if (session.role !== "student") return jsonError("Student access only.", 403);

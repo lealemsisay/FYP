@@ -11,6 +11,9 @@
     "typecheck": "tsc --noEmit",
     "db:setup": "node --env-file=.env.local scripts/setup-db.mjs",
     "db:seed": "node --env-file=.env.local scripts/seed.mjs",
+    "db:migrate": "node --env-file=.env.local scripts/migrate.mjs up",
+    "db:migrate:down": "node --env-file=.env.local scripts/migrate.mjs down",
+    "test:phase1a": "tsx --test tests/phase1a.test.ts",
     "ai:dev": "node scripts/run-ai.mjs",
     "smoke": "node scripts/smoke-test.mjs",
     "eval:search": "node scripts/eval-queries.mjs"
@@ -35,6 +38,7 @@
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.2",
     "tailwindcss": "^4.1.16",
+    "tsx": "^4.23.15",
     "typescript": "^5.9.3"
   }
 }

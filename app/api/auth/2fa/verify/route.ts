@@ -7,12 +7,17 @@ import {
   setSessionCookie,
 } from "@/lib/auth";
 import { jsonError, readJson } from "@/lib/api";
+import { validateCsrfRequest } from "@/lib/csrf";
+import { enforceRateLimit, rateLimitConfig, RATE_LIMIT_DEFAULTS } from "@/lib/rate-limit";
 import { verifyEncryptedTotpSecret } from "@/lib/totp";
 import type { Role, SessionUser } from "@/lib/types";
 
 export async function POST(request: Request) {
+  if (!(await validateCsrfRequest(request))) return jsonError("Invalid CSRF token.", 403);
   const pendingUserId = await getPendingTwoFactorUserId();
   if (!pendingUserId) return jsonError("Two-factor session expired. Please sign in again.", 401);
+  const limited = await enforceRateLimit({ key: `totp_verify:${pendingUserId}`, ...rateLimitConfig("TOTP_VERIFY", RATE_LIMIT_DEFAULTS.TOTP_VERIFY) });
+  if (limited) return limited;
 
   const body = (await readJson(request).catch(() => ({}))) as { code?: string; next?: string };
   const code = String(body.code ?? "").trim();
