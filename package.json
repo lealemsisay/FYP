@@ -13,7 +13,9 @@
     "db:seed": "node --env-file=.env.local scripts/seed.mjs",
     "db:migrate": "node --env-file=.env.local scripts/migrate.mjs up",
     "db:migrate:down": "node --env-file=.env.local scripts/migrate.mjs down",
+    "db:migrate:status": "node --env-file=.env.local scripts/migration-status.mjs",
     "test:phase1a": "tsx --test tests/phase1a.test.ts",
+    "test:phase2": "tsx --test tests/phase2.test.ts",
     "ai:dev": "node scripts/run-ai.mjs",
     "smoke": "node scripts/smoke-test.mjs",
     "eval:search": "node scripts/eval-queries.mjs"

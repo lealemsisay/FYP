@@ -4,6 +4,7 @@ import { getSession } from "@/lib/auth";
 import { getSearchHistory } from "@/lib/scholarships";
 import { jsonError } from "@/lib/api";
 import { validateCsrfRequest } from "@/lib/csrf";
+import { isUuid } from "@/lib/uuid";
 
 export async function GET() {
   const session = await getSession();
@@ -22,6 +23,7 @@ export async function DELETE(request: Request) {
   const id = url.searchParams.get("id");
   try {
     if (id) {
+      if (!isUuid(id)) return jsonError("Invalid history ID.", 400);
       await query(`DELETE FROM search_history WHERE id = $1 AND user_id = $2`, [id, session.userId]);
     } else {
       await query(`DELETE FROM search_history WHERE user_id = $1`, [session.userId]);

@@ -7,6 +7,8 @@ import { scholarshipSchema, type ScholarshipInput } from "@/lib/validation";
 import { firstIssue, jsonError, readJson } from "@/lib/api";
 import { validateCsrfRequest } from "@/lib/csrf";
 import { enforceRateLimit, rateLimitConfig, RATE_LIMIT_DEFAULTS, authRateLimitKey } from "@/lib/rate-limit";
+import { isUuid } from "@/lib/uuid";
+import { isUniqueViolation } from "@/lib/postgres";
 
 async function replaceChildren(client: PoolClient, scholarshipId: string, data: ScholarshipInput) {
   await client.query(`DELETE FROM scholarship_benefits WHERE scholarship_id = $1`, [scholarshipId]);
@@ -51,6 +53,7 @@ export async function GET(request: Request, context: RouteContext) {
   const session = await getSession();
   const limited = await enforceRateLimit({ key: authRateLimitKey("scholarship", request, session?.userId), ...rateLimitConfig("SCHOLARSHIP", RATE_LIMIT_DEFAULTS.SCHOLARSHIP) });
   if (limited) return limited;
+  if (!isUuid(id)) return jsonError("Invalid scholarship ID.", 400);
   const details = await getScholarshipDetails(id, session?.role === "admin");
   if (!details) return jsonError("Scholarship not found.", 404);
   return NextResponse.json({ scholarship: details });
@@ -64,6 +67,7 @@ export async function PATCH(request: Request, context: RouteContext) {
   if (!session) return jsonError("Please sign in to continue.", 401);
   if (session.role !== "admin") return jsonError("Administrator access required.", 403);
   const { id } = await context.params;
+  if (!isUuid(id)) return jsonError("Invalid scholarship ID.", 400);
 
   const body = await readJson(request);
   const parsed = scholarshipSchema.safeParse(body);
@@ -109,7 +113,8 @@ export async function PATCH(request: Request, context: RouteContext) {
     return NextResponse.json({ id, ok: true });
   } catch (error) {
     await client.query("ROLLBACK");
-    console.error("scholarship update failed", error);
+    console.error("scholarship update failed", error instanceof Error ? error.message : "unknown");
+    if (isUniqueViolation(error)) return jsonError("A scholarship with this slug already exists.", 409);
     return jsonError("Could not update the scholarship. Please try again.", 500);
   } finally {
     client.release();
@@ -124,6 +129,7 @@ export async function DELETE(request: Request, context: RouteContext) {
   if (!session) return jsonError("Please sign in to continue.", 401);
   if (session.role !== "admin") return jsonError("Administrator access required.", 403);
   const { id } = await context.params;
+  if (!isUuid(id)) return jsonError("Invalid scholarship ID.", 400);
   try {
     const result = await pool.query(
       `UPDATE scholarships SET status = 'inactive', updated_at = now() WHERE id = $1 RETURNING id`,

@@ -4,6 +4,7 @@ import { getSession } from "@/lib/auth";
 import { getBookmarkedScholarships, getSavedCount } from "@/lib/scholarships";
 import { jsonError, readJson } from "@/lib/api";
 import { validateCsrfRequest } from "@/lib/csrf";
+import { isUuid } from "@/lib/uuid";
 
 export async function GET() {
   const session = await getSession();
@@ -21,6 +22,7 @@ export async function POST(request: Request) {
   const body = await readJson(request);
   const scholarshipId = typeof body.scholarshipId === "string" ? body.scholarshipId : "";
   if (!scholarshipId) return jsonError("A scholarship is required.");
+  if (!isUuid(scholarshipId)) return jsonError("Invalid scholarship ID.", 400);
 
   try {
     const scholarship = await query(
@@ -50,6 +52,7 @@ export async function DELETE(request: Request) {
   const scholarshipId =
     (typeof body.scholarshipId === "string" && body.scholarshipId) || url.searchParams.get("id") || "";
   if (!scholarshipId) return jsonError("A scholarship is required.");
+  if (!isUuid(scholarshipId)) return jsonError("Invalid scholarship ID.", 400);
   try {
     await query(`DELETE FROM bookmarks WHERE user_id = $1 AND scholarship_id = $2`, [
       session.userId,

@@ -35,18 +35,30 @@ function splitValues(value: string | null | undefined) {
     .filter(Boolean);
 }
 
-function levelMatches(profileLevel: string, expected: string[]) {
+function levelMatches(profileLevel: string, expected: string[], operator = "in") {
   const normalisedProfile = LEVEL_ALIASES[normalize(profileLevel)] ?? normalize(profileLevel);
+  const op = normalizeOperator(operator, "in");
+  if (op === "any") return true;
   return expected.some((item) => {
     const candidate = LEVEL_ALIASES[normalize(item)] ?? normalize(item);
-    return candidate === normalisedProfile;
+    return op === "in" ? candidate === normalisedProfile : textMatchesAny(normalisedProfile, [candidate], op);
   });
 }
 
-function textMatchesAny(actual: string, expected: string[]) {
+function normalizeOperator(operator: string | null | undefined, fallback = "equals") {
+  return (operator ?? fallback).trim().toLowerCase();
+}
+
+function textMatchesAny(actual: string, expected: string[], operator = "in") {
   const value = normalize(actual);
+  const op = normalizeOperator(operator, "in");
+  if (op === "any") return true;
+  if (expected.length === 0) return op === "any" || op === "in";
   return expected.some((item) => {
     const candidate = normalize(item);
+    if (op === "contains") return value.includes(candidate) || candidate.includes(value);
+    if (op === "equals" || op === "=") return value === candidate;
+    // in is intentionally broad, preserving existing Edlegna eligibility data.
     return value === candidate || value.includes(candidate) || candidate.includes(value);
   });
 }
@@ -77,7 +89,7 @@ function checkAcademicLevel(
     return unknown(requirement, null, "Add your academic level to your profile to check this requirement.");
   }
   const expected = splitValues(requirement.expectedValue);
-  const status = levelMatches(profile.academicLevel, expected) ? "satisfied" : "not_satisfied";
+  const status = levelMatches(profile.academicLevel, expected, requirement.operator) ? "satisfied" : "not_satisfied";
   return {
     ...checkBase(requirement),
     status,
@@ -98,7 +110,7 @@ function checkField(
     return unknown(requirement, null, "Add your field of study to your profile to check this requirement.");
   }
   const expected = splitValues(requirement.expectedValue);
-  if (expected.length === 0 || expected.some((item) => /any|all fields|open/i.test(item))) {
+  if (normalizeOperator(requirement.operator, "in") === "any" || expected.length === 0 || expected.some((item) => /any|all fields|open/i.test(item))) {
     return {
       ...checkBase(requirement),
       status: "satisfied",
@@ -106,7 +118,7 @@ function checkField(
       explanation: "This scholarship is open to all fields of study.",
     };
   }
-  const status = textMatchesAny(field, expected) ? "satisfied" : "not_satisfied";
+  const status = textMatchesAny(field, expected, requirement.operator) ? "satisfied" : "not_satisfied";
   return {
     ...checkBase(requirement),
     status,
@@ -134,7 +146,7 @@ function checkNationality(
       explanation: "This scholarship is open to international applicants.",
     };
   }
-  const status = textMatchesAny(profile.nationality, expected) ? "satisfied" : "not_satisfied";
+  const status = textMatchesAny(profile.nationality, expected, requirement.operator) ? "satisfied" : "not_satisfied";
   return {
     ...checkBase(requirement),
     status,
@@ -162,7 +174,7 @@ function checkResidence(
       explanation: "There is no residence restriction for this scholarship.",
     };
   }
-  const status = textMatchesAny(profile.countryOfResidence, expected) ? "satisfied" : "not_satisfied";
+  const status = textMatchesAny(profile.countryOfResidence, expected, requirement.operator) ? "satisfied" : "not_satisfied";
   return {
     ...checkBase(requirement),
     status,
@@ -185,16 +197,64 @@ function checkGpa(requirement: EligibilityRequirement, profile: StudentProfile):
   const scale = profile.gpaScale > 0 ? profile.gpaScale : 4;
   const normalised = (profile.gpa / scale) * 4;
   const actual = `${profile.gpa.toFixed(2)} / ${scale} (${normalised.toFixed(2)} / 4.00)`;
-  const status = normalised + 0.0001 >= expected ? "satisfied" : "not_satisfied";
+  const operator = normalizeOperator(requirement.operator, "min");
+  const epsilon = 0.0001;
+  let status: "satisfied" | "not_satisfied";
+  switch (operator) {
+    case "=":
+    case "equals":
+      status = Math.abs(normalised - expected) <= epsilon ? "satisfied" : "not_satisfied";
+      break;
+    case "<=":
+    case "max":
+      status = normalised <= expected + epsilon ? "satisfied" : "not_satisfied";
+      break;
+    case "<":
+      status = normalised < expected - epsilon ? "satisfied" : "not_satisfied";
+      break;
+    case ">":
+      status = normalised > expected + epsilon ? "satisfied" : "not_satisfied";
+      break;
+    case ">=":
+    case "min":
+    default:
+      status = normalised + epsilon >= expected ? "satisfied" : "not_satisfied";
+  }
+  const requirementText = operator === "=" || operator === "equals"
+    ? `GPA equal to ${expected.toFixed(2)} / 4.00`
+    : operator === "<=" || operator === "max"
+      ? `GPA at most ${expected.toFixed(2)} / 4.00`
+      : operator === "<"
+        ? `GPA below ${expected.toFixed(2)} / 4.00`
+        : operator === ">"
+          ? `GPA above ${expected.toFixed(2)} / 4.00`
+          : `a minimum GPA of ${expected.toFixed(2)} / 4.00`;
   return {
     ...checkBase(requirement),
     status,
     actual,
-    explanation:
-      status === "satisfied"
-        ? `Your GPA meets the minimum of ${expected.toFixed(2)} / 4.00.`
-        : `The minimum GPA is ${expected.toFixed(2)} / 4.00.`,
+    explanation: status === "satisfied" ? `Your GPA meets ${requirementText}.` : `This scholarship requires ${requirementText}.`,
   };
+}
+
+function numericMatches(actual: number, expected: number, operator: string | null | undefined, fallback = "min", epsilon = 0.0001) {
+  const op = normalizeOperator(operator, fallback);
+  switch (op) {
+    case "=":
+    case "equals":
+      return Math.abs(actual - expected) <= epsilon;
+    case "<=":
+    case "max":
+      return actual <= expected + epsilon;
+    case "<":
+      return actual < expected - epsilon;
+    case ">":
+      return actual > expected + epsilon;
+    case ">=":
+    case "min":
+    default:
+      return actual + epsilon >= expected;
+  }
 }
 
 function checkEnglish(
@@ -215,7 +275,7 @@ function checkEnglish(
     if (Number.isNaN(minimum)) {
       return unknown(requirement, `${profile.englishTest} ${profile.englishScore}`, "The required English score is not published.");
     }
-    const status = profile.englishScore >= minimum ? "satisfied" : "not_satisfied";
+    const status = numericMatches(profile.englishScore, minimum, requirement.operator) ? "satisfied" : "not_satisfied";
     return {
       ...checkBase(requirement),
       status,
@@ -235,7 +295,7 @@ function checkEnglish(
       `This scholarship asks for ${requiredTest} ${requiredScore}. Add that test to your profile or confirm equivalence with the provider.`,
     );
   }
-  const status = profile.englishScore + 0.0001 >= requiredScore ? "satisfied" : "not_satisfied";
+  const status = numericMatches(profile.englishScore, requiredScore, requirement.operator) ? "satisfied" : "not_satisfied";
   return {
     ...checkBase(requirement),
     status,
@@ -252,7 +312,7 @@ function checkGender(requirement: EligibilityRequirement, profile: StudentProfil
     return unknown(requirement, null, "Add your gender to your profile to check this requirement.");
   }
   const expected = splitValues(requirement.expectedValue);
-  const status = textMatchesAny(profile.gender, expected) ? "satisfied" : "not_satisfied";
+  const status = textMatchesAny(profile.gender, expected, requirement.operator) ? "satisfied" : "not_satisfied";
   return {
     ...checkBase(requirement),
     status,
@@ -280,12 +340,12 @@ function checkAge(requirement: EligibilityRequirement, profile: StudentProfile):
   let age = now.getFullYear() - birth.getFullYear();
   const monthDiff = now.getMonth() - birth.getMonth();
   if (monthDiff < 0 || (monthDiff === 0 && now.getDate() < birth.getDate())) age -= 1;
-  const status = age <= maxAge ? "satisfied" : "not_satisfied";
+  const status = numericMatches(age, maxAge, requirement.operator, "max") ? "satisfied" : "not_satisfied";
   return {
     ...checkBase(requirement),
     status,
     actual: `${age} years`,
-    explanation: status === "satisfied" ? `You are within the age limit of ${maxAge}.` : `Applicants must be ${maxAge} or younger.`,
+    explanation: status === "satisfied" ? `Your age satisfies the requirement of ${maxAge}.` : `Your age does not satisfy the requirement of ${maxAge}.`,
   };
 }
 
@@ -294,7 +354,7 @@ function checkUniversity(requirement: EligibilityRequirement, profile: StudentPr
     return unknown(requirement, null, "Add your university to your profile to check this requirement.");
   }
   const expected = splitValues(requirement.expectedValue);
-  const status = textMatchesAny(profile.university, expected) ? "satisfied" : "not_satisfied";
+  const status = textMatchesAny(profile.university, expected, requirement.operator) ? "satisfied" : "not_satisfied";
   return {
     ...checkBase(requirement),
     status,

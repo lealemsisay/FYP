@@ -103,7 +103,11 @@ export async function getSessionFromToken(
   }
 }
 
-export async function setSessionCookie(user: SessionUser, meta: { ipAddress?: string | null; userAgent?: string | null } = {}) {
+export async function setSessionCookie(
+  user: SessionUser,
+  meta: { ipAddress?: string | null; userAgent?: string | null } = {},
+  queryFn: (text: string, params?: unknown[]) => Promise<unknown> = query as unknown as (text: string, params?: unknown[]) => Promise<unknown>,
+) {
   const sid = secureRandomId();
   const jti = secureRandomId();
   const issuedAt = new Date();
@@ -112,7 +116,7 @@ export async function setSessionCookie(user: SessionUser, meta: { ipAddress?: st
   const ipAddress = meta.ipAddress ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? h.get("x-real-ip") ?? null;
   const userAgent = meta.userAgent ?? h.get("user-agent") ?? null;
 
-  await query(
+  await queryFn(
     `INSERT INTO sessions (id, user_id, created_at, expires_at, last_activity_at, revoked_at, ip_address, user_agent, metadata, current_jwt_id)
      VALUES ($1, $2, $3, $4, $3, NULL, $5, $6, $7::jsonb, $8)`,
     [

@@ -8,6 +8,7 @@ import { firstIssue, jsonError, readJson } from "@/lib/api";
 import { slugify } from "@/lib/utils";
 import { validateCsrfRequest } from "@/lib/csrf";
 import { enforceRateLimit, rateLimitConfig, RATE_LIMIT_DEFAULTS, authRateLimitKey } from "@/lib/rate-limit";
+import { isUniqueViolation } from "@/lib/postgres";
 
 async function uniqueSlug(title: string) {
   const base = slugify(title) || "scholarship";
@@ -127,7 +128,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ id: result.rows[0].id, ok: true }, { status: 201 });
   } catch (error) {
     await client.query("ROLLBACK");
-    console.error("scholarship create failed", error);
+    console.error("scholarship create failed", error instanceof Error ? error.message : "unknown");
+    if (isUniqueViolation(error)) return jsonError("A scholarship with this slug already exists.", 409);
     return jsonError("Could not create the scholarship. Please check the form and try again.", 500);
   } finally {
     client.release();

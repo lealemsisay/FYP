@@ -107,8 +107,8 @@ export async function GET(request: Request) {
           userId = existingUser.rows[0].id;
         } else {
           const inserted = await client.query<{ id: string }>(
-            `INSERT INTO users (full_name, email, password_hash, role, profile_picture_url)
-             VALUES ($1, $2, NULL, 'student', $3)
+            `INSERT INTO users (full_name, email, password_hash, role, profile_picture_url, email_verified, email_verified_at)
+             VALUES ($1, $2, NULL, 'student', $3, true, now())
              ON CONFLICT DO NOTHING
              RETURNING id`,
             [google.name, google.email, google.picture],
@@ -135,7 +135,7 @@ export async function GET(request: Request) {
         [userId, google.sub, google.email, google.name, google.picture],
       );
       await client.query(
-        `UPDATE users SET profile_picture_url = COALESCE($1, profile_picture_url), updated_at = now() WHERE id = $2`,
+        `UPDATE users SET profile_picture_url = COALESCE($1, profile_picture_url), email_verified = true, email_verified_at = COALESCE(email_verified_at, now()), updated_at = now() WHERE id = $2`,
         [google.picture, userId],
       );
       await client.query("COMMIT");

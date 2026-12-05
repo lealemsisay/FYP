@@ -1,4 +1,32 @@
 import { z } from "zod";
+import { isValidOptionalIsoDate } from "@/lib/date-validation";
+
+const SUPPORTED_REQUIREMENT_TYPES = [
+  "study_level",
+  "field_of_study",
+  "nationality",
+  "country_of_residence",
+  "minimum_gpa",
+  "english_proficiency",
+  "gender",
+  "maximum_age",
+  "university",
+  "other",
+] as const;
+
+const SUPPORTED_OPERATORS = [
+  "equals",
+  "=",
+  "in",
+  "any",
+  "contains",
+  "min",
+  "max",
+  ">=",
+  "<=",
+  ">",
+  "<",
+] as const;
 
 export const registerSchema = z.object({
   fullName: z.string().trim().min(2, "Please enter your full name.").max(120),
@@ -26,24 +54,35 @@ export const profileSchema = z.object({
     .enum(["", "Undergraduate", "Masters", "PhD", "Diploma", "Postdoctoral"])
     .optional()
     .default(""),
-  gpa: z.number().min(0).max(100).nullable().optional(),
-  gpaScale: z.number().min(1).max(100).optional().default(4),
+  gpa: z.number().finite().min(0).max(100).nullable().optional(),
+  gpaScale: z.number().finite().min(1).max(100).optional().default(4),
   nationality: z.string().trim().max(100).optional().default(""),
   countryOfResidence: z.string().trim().max(100).optional().default(""),
   preferredDestinations: z.array(z.string().trim().min(1)).max(12).optional().default([]),
   scholarshipInterests: z.array(z.string().trim().min(1)).max(20).optional().default([]),
   englishTest: z.string().trim().max(40).optional().default(""),
-  englishScore: z.number().min(0).max(120).nullable().optional(),
-  dateOfBirth: z.string().trim().optional().default(""),
+  englishScore: z.number().finite().min(0).max(120).nullable().optional(),
+  dateOfBirth: z
+    .string()
+    .trim()
+    .optional()
+    .default("")
+    .refine(isValidOptionalIsoDate, "Date of birth must be a valid YYYY-MM-DD date."),
   gender: z.string().trim().max(40).optional().default(""),
   phone: z.string().trim().max(40).optional().default(""),
   bio: z.string().trim().max(1000).optional().default(""),
+}).superRefine((data, ctx) => {
+  if (data.gpa === null || data.gpa === undefined) return;
+  const scale = data.gpaScale ?? 4;
+  if (data.gpa > scale) {
+    ctx.addIssue({ code: "custom", path: ["gpa"], message: "Your GPA cannot be higher than the GPA scale." });
+  }
 });
 
 const eligibilityItemSchema = z.object({
-  requirementType: z.string().trim().min(1),
+  requirementType: z.enum(SUPPORTED_REQUIREMENT_TYPES),
   description: z.string().trim().min(2, "Requirement description is required."),
-  operator: z.string().trim().min(1).default("equals"),
+  operator: z.enum(SUPPORTED_OPERATORS).default("equals"),
   expectedValue: z.string().trim().optional().default(""),
   isRequired: z.boolean().default(true),
 });
@@ -70,10 +109,18 @@ export const scholarshipSchema = z.object({
   fieldsOfStudy: z.array(z.string().trim().min(1)).min(1, "Add at least one field of study."),
   fundingType: z.string().trim().min(2).max(80).default("Fully funded"),
   benefitsSummary: z.string().trim().max(1000).optional().default(""),
-  applicationDeadline: z.union([z.string().trim(), z.literal("")]).optional().default(""),
+  applicationDeadline: z
+    .union([z.string().trim(), z.literal("")])
+    .optional()
+    .default("")
+    .refine(isValidOptionalIsoDate, "Application deadline must be a valid YYYY-MM-DD date."),
   officialUrl: z.string().trim().url("Official application URL must be valid."),
   sourceUrl: z.union([z.string().trim().url(), z.literal("")]).optional().default(""),
-  lastVerifiedAt: z.union([z.string().trim(), z.literal("")]).optional().default(""),
+  lastVerifiedAt: z
+    .union([z.string().trim(), z.literal("")])
+    .optional()
+    .default("")
+    .refine(isValidOptionalIsoDate, "Last verified date must be a valid YYYY-MM-DD date."),
   status: z.enum(["active", "inactive", "expired"]).default("active"),
   benefits: z.array(benefitItemSchema).max(20).optional().default([]),
   requirements: z.array(eligibilityItemSchema).max(40).optional().default([]),

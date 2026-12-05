@@ -42,7 +42,7 @@ export const REQUIREMENT_TYPES = [
   { value: "other", label: "Other (manual check)", placeholder: "Anything else", operator: "equals" },
 ];
 
-const OPERATORS = ["equals", "in", "min", "max", "any", "contains"];
+const OPERATORS = ["equals", "=", "in", "min", "max", "any", "contains", ">=", "<=", ">", "<"];
 
 export interface RequirementRow {
   requirementType: string;
