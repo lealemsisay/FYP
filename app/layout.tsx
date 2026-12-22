@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { DM_Sans, Manrope } from "next/font/google";
 import { validateAuthEnvironment } from "@/lib/env";
 import "./globals.css";
@@ -61,7 +62,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       className={`${manrope.variable} ${dmSans.variable}`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <Script
+          id="edlegna-theme"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{ __html: themeScript }}
+        />
       </head>
       <body>{children}</body>
     </html>

@@ -139,6 +139,11 @@ export function LoginForm({ next, initialError }: { next?: string; initialError?
       </div>
 
       <p className="pt-1 text-center text-[11px] text-muted">
+        <span className="mr-3">
+          <Link href="/forgot-password" className="font-bold text-forest hover:underline">
+            Forgot password?
+          </Link>
+        </span>
         New to Edlegna?{" "}
         <Link href="/register" className="font-bold text-forest hover:underline">
           Create a free account
