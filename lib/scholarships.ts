@@ -54,6 +54,8 @@ export function mapProfile(row: Record<string, unknown> | null): StudentProfile 
     gender: (row.gender as string) ?? null,
     phone: (row.phone as string) ?? null,
     bio: (row.bio as string) ?? null,
+    graduationYear: row.graduation_year === null || row.graduation_year === undefined ? null : Number(row.graduation_year),
+    consentNotifications: row.consent_notifications === undefined ? true : Boolean(row.consent_notifications),
     updatedAt: (row.updated_at as Date)?.toISOString?.() ?? String(row.updated_at),
   };
 }

@@ -29,6 +29,8 @@ export interface StudentProfile {
   gender: string | null;
   phone: string | null;
   bio: string | null;
+  graduationYear: number | null;
+  consentNotifications: boolean;
   updatedAt: string;
 }
 

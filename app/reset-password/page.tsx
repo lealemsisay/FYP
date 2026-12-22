@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, Eye, EyeOff, Lock } from "lucide-react";
 import { AuthShell } from "@/components/auth-shell";
+import { csrfFetch } from "@/lib/csrf-client";
 
 export default function ResetPasswordPage() {
   const [password, setPassword] = useState("");
@@ -11,8 +12,13 @@ export default function ResetPasswordPage() {
   const [show, setShow] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
+  const [token, setToken] = useState("");
 
-  function submit(event: React.FormEvent) {
+  useEffect(() => {
+    setToken(new URL(window.location.href).searchParams.get("token") ?? "");
+  }, []);
+
+  async function submit(event: React.FormEvent) {
     event.preventDefault();
     if (password.length < 8) {
       setError("Password must be at least 8 characters.");
@@ -22,19 +28,34 @@ export default function ResetPasswordPage() {
       setError("Passwords do not match.");
       return;
     }
+    if (!token) {
+      setError("The reset link is missing or invalid.");
+      return;
+    }
     setError("");
-    setDone(true);
+    try {
+      const response = await csrfFetch("/api/auth/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token, password }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "Could not reset your password.");
+      setDone(true);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Could not reset your password.");
+    }
   }
 
   return (
     <AuthShell
       title="Choose a new password"
-      subtitle="This demonstration updates no real account and requires no recovery token."
+      subtitle="Use the secure recovery link sent to your email to choose a new password."
       footer={<Link href="/login" className="font-bold text-forest hover:underline">Return to sign in</Link>}
     >
       {done ? (
         <div className="rounded-2xl border border-forest/15 bg-forest-soft p-5 text-[13px] leading-relaxed text-forest">
-          Password validation passed. No real account password was changed.
+          Your password was updated and existing sessions were revoked.
           <Link href="/login" className="mt-4 flex items-center gap-2 font-bold">Continue to sign in <ArrowRight className="h-4 w-4" /></Link>
         </div>
       ) : (

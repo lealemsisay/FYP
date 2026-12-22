@@ -35,11 +35,13 @@ export async function PUT(request: Request) {
       `INSERT INTO student_profiles (
          user_id, university, department, field_of_study, academic_level, gpa, gpa_scale,
          nationality, country_of_residence, preferred_destinations, scholarship_interests,
-         english_test, english_score, date_of_birth, gender, phone, bio
+         english_test, english_score, date_of_birth, gender, phone, bio,
+         graduation_year, consent_notifications
        ) VALUES (
          $1, nullif($2,''), nullif($3,''), nullif($4,''), nullif($5,''), $6, $7,
          nullif($8,''), nullif($9,''), $10::text[], $11::text[],
-         nullif($12,''), $13, nullif($14,'')::date, nullif($15,''), nullif($16,''), nullif($17,'')
+         nullif($12,''), $13, nullif($14,'')::date, nullif($15,''), nullif($16,''), nullif($17,''),
+         $18, $19
        )
        ON CONFLICT (user_id) DO UPDATE SET
          university = EXCLUDED.university,
@@ -58,6 +60,8 @@ export async function PUT(request: Request) {
          gender = EXCLUDED.gender,
          phone = EXCLUDED.phone,
          bio = EXCLUDED.bio,
+         graduation_year = EXCLUDED.graduation_year,
+         consent_notifications = EXCLUDED.consent_notifications,
          updated_at = now()
        RETURNING user_id`,
       [
@@ -78,6 +82,8 @@ export async function PUT(request: Request) {
         data.gender ?? "",
         data.phone ?? "",
         data.bio ?? "",
+        data.graduationYear ?? null,
+        data.consentNotifications ?? true,
       ],
     );
 

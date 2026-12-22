@@ -41,6 +41,8 @@ const profile: StudentProfile = {
   gender: "Female",
   phone: null,
   bio: null,
+  graduationYear: 2026,
+  consentNotifications: true,
   updatedAt: new Date().toISOString(),
 };
 
@@ -161,6 +163,7 @@ test("eligibility requirement types supported", () => {
     "english_proficiency",
     "gender",
     "maximum_age",
+    "graduation_year",
     "university",
     "other",
   ] as const;

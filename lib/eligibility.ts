@@ -366,6 +366,27 @@ function checkUniversity(requirement: EligibilityRequirement, profile: StudentPr
   };
 }
 
+function checkGraduationYear(requirement: EligibilityRequirement, profile: StudentProfile): EligibilityCheck {
+  if (!profile.graduationYear) {
+    return unknown(requirement, null, "Add your graduation year to your profile to check this requirement.");
+  }
+  const expected = Number.parseInt(requirement.expectedValue ?? "", 10);
+  if (Number.isNaN(expected)) {
+    return unknown(requirement, null, "The required graduation year is not published.");
+  }
+  const meetsRequirement = numericMatches(profile.graduationYear, expected, requirement.operator, "min");
+  const status: EligibilityStatus = meetsRequirement ? "satisfied" : "not_satisfied";
+  return {
+    ...checkBase(requirement),
+    status,
+    actual: String(profile.graduationYear),
+    explanation:
+      status === "satisfied"
+        ? "Your graduation year meets this requirement."
+        : `This requirement expects graduation year ${expected} or a compatible range.`,
+  };
+}
+
 function evaluateRequirement(
   requirement: EligibilityRequirement,
   profile: StudentProfile | null,
@@ -396,6 +417,8 @@ function evaluateRequirement(
       return checkAge(requirement, profile);
     case "university":
       return checkUniversity(requirement, profile);
+    case "graduation_year":
+      return checkGraduationYear(requirement, profile);
     default:
       return unknown(
         requirement,
@@ -456,6 +479,7 @@ export function profileCompleteness(profile: StudentProfile | null) {
     profile.preferredDestinations.length > 0,
     profile.scholarshipInterests.length > 0,
     Boolean(profile.englishTest) && profile.englishScore !== null,
+    profile.graduationYear !== null && profile.graduationYear !== undefined,
   ];
   return clamp(Math.round((checks.filter(Boolean).length / checks.length) * 100), 0, 100);
 }
