@@ -1,8 +1,6 @@
 // End-to-end API smoke test for a running Edlegna instance.
 // Usage: npm run smoke   (requires `npm run dev` on http://localhost:3000)
 
-import assert from "node:assert/strict";
-
 const BASE = process.env.SMOKE_BASE_URL ?? "http://localhost:3000";
 const STUDENT = { email: "demo@edlegna.com", password: "Student@12345" };
 const ADMIN = { email: "admin@edlegna.com", password: "Admin@12345" };
@@ -14,12 +12,26 @@ function cookieFrom(response) {
   return values.map((value) => value.split(";")[0]).join("; ");
 }
 
+function csrfHeader(cookie) {
+  // Mirror the browser client (lib/csrf-client.ts): echo the edlegna_csrf cookie
+  // in the x-csrf-token header for state-changing requests.
+  const token = (cookie ?? "")
+    .split(";")
+    .map((item) => item.trim())
+    .find((item) => item.startsWith("edlegna_csrf="))
+    ?.split("=")
+    .slice(1)
+    .join("=");
+  return token ? { "x-csrf-token": decodeURIComponent(token) } : {};
+}
+
 async function request(path, { method = "GET", body, cookie } = {}) {
   const response = await fetch(`${BASE}${path}`, {
     method,
     headers: {
       ...(body ? { "Content-Type": "application/json" } : {}),
       ...(cookie ? { Cookie: cookie } : {}),
+      ...(method !== "GET" ? csrfHeader(cookie) : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
     redirect: "manual",

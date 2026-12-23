@@ -10,6 +10,7 @@ const SUPPORTED_REQUIREMENT_TYPES = [
   "english_proficiency",
   "gender",
   "maximum_age",
+  "graduation_year",
   "university",
   "other",
 ] as const;
@@ -45,6 +46,20 @@ export const loginSchema = z.object({
   next: z.string().optional(),
 });
 
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().toLowerCase().email("Please enter a valid email address."),
+});
+
+export const resetPasswordSchema = z.object({
+  token: z.string().trim().min(32, "The reset link is invalid or incomplete."),
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 characters.")
+    .max(72)
+    .regex(/[A-Za-z]/, "Password must include a letter.")
+    .regex(/[0-9]/, "Password must include a number."),
+});
+
 export const profileSchema = z.object({
   fullName: z.string().trim().min(2).max(120).optional(),
   university: z.string().trim().max(160).optional().default(""),
@@ -71,6 +86,8 @@ export const profileSchema = z.object({
   gender: z.string().trim().max(40).optional().default(""),
   phone: z.string().trim().max(40).optional().default(""),
   bio: z.string().trim().max(1000).optional().default(""),
+  graduationYear: z.number().int().min(1950).max(2100).nullable().optional(),
+  consentNotifications: z.boolean().optional().default(true),
 }).superRefine((data, ctx) => {
   if (data.gpa === null || data.gpa === undefined) return;
   const scale = data.gpaScale ?? 4;

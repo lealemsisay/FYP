@@ -8,6 +8,7 @@ import {
   Bookmark,
   ChevronRight,
   Compass,
+  FileText,
   History,
   LayoutDashboard,
   LogOut,
@@ -19,7 +20,7 @@ import {
 } from "lucide-react";
 import { Logo, LogoMark } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { cn, firstName, initials } from "@/lib/utils";
+import { cn, initials } from "@/lib/utils";
 import { csrfFetch } from "@/lib/csrf-client";
 
 const navGroups = [
@@ -36,6 +37,7 @@ const navGroups = [
     items: [
       { href: "/bookmarks", label: "Saved", icon: Bookmark },
       { href: "/history", label: "Search history", icon: History },
+      { href: "/documents", label: "Documents", icon: FileText },
     ],
   },
   {

@@ -24,7 +24,7 @@ import { profileCompleteness } from "@/lib/eligibility";
 import { recommendForUser } from "@/lib/search";
 import { SearchBar } from "@/components/search-bar";
 import { ScholarshipCard } from "@/components/scholarship-card";
-import { deadlineLabel, firstName, formatDate, formatShortDate } from "@/lib/utils";
+import { daysUntil, deadlineLabel, firstName, formatDate } from "@/lib/utils";
 import type { SearchResponse } from "@/lib/types";
 
 export const metadata = { title: "Dashboard" };
@@ -282,8 +282,7 @@ export default async function DashboardPage() {
                 deadlines.map((item) => {
                   if (!item.applicationDeadline) return null;
                   const deadline = item.applicationDeadline;
-                  const days = new Date(deadline).getTime() - Date.now();
-                  const daysLeft = Math.ceil(days / 86_400_000);
+                  const daysLeft = daysUntil(deadline) ?? 0;
                   return (
                     <Link
                       key={item.id}

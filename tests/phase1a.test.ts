@@ -72,7 +72,7 @@ test("missing/wrong claims are rejected", async () => {
 test("active session revalidates account_status + current role from database", async () => {
   const token = await tokenFor("session-1", "jti-1", "student");
   const calls: string[] = [];
-  const queryFn: SessionQuery = async (text, params) => {
+  const queryFn: SessionQuery = async (text) => {
     calls.push(text);
     if (text.startsWith("UPDATE")) return { rows: [] };
     return { rows: [sessionRow({ user_role: "admin" })] };

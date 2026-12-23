@@ -95,4 +95,5 @@ export const RATE_LIMIT_DEFAULTS = {
   PASSWORD_RESET: { limit: 5, windowMs: 60 * 60_000 },
   SCHOLARSHIP: { limit: 60, windowMs: 60_000 },
   SEARCH: { limit: 60, windowMs: 60_000 },
+  DOCUMENT_UPLOAD: { limit: 20, windowMs: 60_000 },
 };

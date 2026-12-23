@@ -141,6 +141,24 @@ CREATE TABLE search_history (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
+CREATE TABLE student_documents (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  original_filename text NOT NULL,
+  storage_filename text NOT NULL UNIQUE,
+  mime_type text NOT NULL,
+  file_size bigint NOT NULL CHECK (file_size > 0),
+  sha256 text NOT NULL,
+  storage_path text NOT NULL,
+  category text NOT NULL DEFAULT 'other'
+    CHECK (category IN ('transcript', 'certificate', 'cv', 'other')),
+  processing_status text NOT NULL DEFAULT 'uploaded'
+    CHECK (processing_status IN ('uploaded', 'processing', 'extracted', 'failed')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT student_documents_owner_checksum_unique UNIQUE (user_id, sha256)
+);
+
 CREATE INDEX idx_scholarships_status ON scholarships(status);
 CREATE INDEX idx_scholarships_deadline ON scholarships(application_deadline);
 CREATE INDEX idx_scholarships_levels ON scholarships USING GIN(study_levels);
@@ -154,3 +172,5 @@ CREATE INDEX idx_users_email ON users(email);
 CREATE UNIQUE INDEX idx_users_email_lower ON users(lower(email));
 CREATE INDEX idx_oauth_accounts_user ON oauth_accounts(user_id);
 CREATE INDEX idx_oauth_accounts_provider_email ON oauth_accounts(provider, email);
+CREATE INDEX idx_student_documents_user ON student_documents(user_id, created_at DESC);
+CREATE INDEX idx_student_documents_sha ON student_documents(sha256);

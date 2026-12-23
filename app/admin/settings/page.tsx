@@ -1,0 +1,5 @@
+import { ShieldCheck } from "lucide-react";
+export const metadata = { title: "System settings" };
+export default function AdminSettingsPage() {
+  return <div className="space-y-6"><section><p className="text-[11px] font-bold uppercase tracking-[0.16em] text-forest">Configuration</p><h1 className="mt-2 font-display text-3xl font-extrabold text-charcoal">System settings</h1><p className="mt-1 text-sm text-muted">Review authentication, database and semantic-service configuration.</p></section><div className="card p-6"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-forest-soft text-forest"><ShieldCheck className="h-5 w-5" /></span><div className="mt-4 space-y-2 text-[12px]"><p className="flex justify-between"><span className="text-muted">Authentication</span><strong className="text-charcoal">JWT / HTTP-only cookie</strong></p><p className="flex justify-between"><span className="text-muted">Database</span><strong className="text-charcoal">PostgreSQL</strong></p><p className="flex justify-between"><span className="text-muted">Semantic service</span><strong className="text-charcoal">Local FastAPI</strong></p></div></div></div>;
+}

@@ -536,7 +536,7 @@ export async function searchScholarships(options: SearchOptions = {}): Promise<S
 export async function recommendForUser(userId: string, limit = 9) {
   const profile = await getProfile(userId);
   const queryText = buildRecommendationQuery(profile);
-  return searchScholarships({
+  const response = await searchScholarships({
     userId,
     profile,
     query: queryText,
@@ -544,6 +544,32 @@ export async function recommendForUser(userId: string, limit = 9) {
     filters: { q: queryText },
     saveHistory: false,
   });
+  try {
+    for (const result of response.results) {
+      await query(
+        `INSERT INTO recommendations
+           (user_id, scholarship_id, semantic_score, profile_score, final_score, explanation)
+         VALUES ($1, $2, $3, $4, $5, $6)
+         ON CONFLICT (user_id, scholarship_id) DO UPDATE SET
+           semantic_score = EXCLUDED.semantic_score,
+           profile_score = EXCLUDED.profile_score,
+           final_score = EXCLUDED.final_score,
+           explanation = EXCLUDED.explanation,
+           created_at = now()`,
+        [
+          userId,
+          result.scholarship.id,
+          (result.semanticScore / 100).toFixed(4),
+          (result.preferenceScore / 100).toFixed(4),
+          (result.score / 100).toFixed(4),
+          result.matchReasons.join(". "),
+        ],
+      );
+    }
+  } catch {
+    // Recommendation retrieval remains usable before migrations/tables are applied.
+  }
+  return response;
 }
 
 export function searchTokens(query: string) {

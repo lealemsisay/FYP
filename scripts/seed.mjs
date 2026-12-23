@@ -16,12 +16,16 @@ const DEFAULT_BENEFITS = {
 
 async function insertUser(user, role) {
   const passwordHash = await bcrypt.hash(user.password, 10);
-  const result = await client.query(
+  const inserted = await client.query(
     `INSERT INTO users (full_name, email, password_hash, role)
-     VALUES ($1, $2, $3, $4) RETURNING id`,
+     VALUES ($1, $2, $3, $4)
+     ON CONFLICT (email) DO NOTHING
+     RETURNING id`,
     [user.fullName, user.email, passwordHash, role],
   );
-  return String(result.rows[0].id);
+  if (inserted.rows[0]) return String(inserted.rows[0].id);
+  const existing = await client.query(`SELECT id FROM users WHERE lower(email) = $1`, [user.email]);
+  return String(existing.rows[0].id);
 }
 
 function buildDescription(item) {
@@ -101,12 +105,6 @@ try {
   await client.connect();
   await client.query("BEGIN");
 
-  await client.query(`DELETE FROM scholarships`);
-  await client.query(`DELETE FROM users WHERE email IN ($1, $2)`, [
-    demoProfiles.admin.email,
-    demoProfiles.student.email,
-  ]);
-
   const adminId = await insertUser(demoProfiles.admin, "admin");
   const studentId = await insertUser(demoProfiles.student, "student");
   const student = demoProfiles.student;
@@ -115,7 +113,8 @@ try {
        user_id, university, department, field_of_study, academic_level, gpa, gpa_scale,
        nationality, country_of_residence, preferred_destinations, scholarship_interests,
        english_test, english_score, date_of_birth, gender, phone, bio
-     ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::text[],$11::text[],$12,$13,$14,$15,$16,$17)`,
+     ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::text[],$11::text[],$12,$13,$14,$15,$16,$17)
+     ON CONFLICT (user_id) DO NOTHING`,
     [
       studentId,
       student.university,
@@ -154,7 +153,8 @@ try {
        ) VALUES (
          $1,$2,$3,$4,$5,$6,$7,$8::text[],$9::text[],$10,$11,nullif($12,'')::date,
          $13,$14,nullif($15,'')::date,'active',$16
-       ) RETURNING id`,
+         ) ON CONFLICT (slug) DO NOTHING
+         RETURNING id`,
       [
         item.title,
         slug,
@@ -175,6 +175,7 @@ try {
         adminId,
       ],
     );
+    if (!inserted.rows[0]) continue;
     const scholarshipId = inserted.rows[0].id;
 
     const benefits =

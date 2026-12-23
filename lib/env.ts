@@ -5,15 +5,6 @@ function read(name: string) {
   return process.env[name]?.trim() || undefined;
 }
 
-function requireSecret(name: string, productionOnlyNames: string[] = []) {
-  const value = read(name);
-  if (value) return value;
-  if (process.env.NODE_ENV === "production") {
-    throw new Error(`Missing required production environment variable: ${name}`);
-  }
-  return read("AUTH_SECRET") ?? DEV_FALLBACK;
-}
-
 export function jwtSigningKey(): string {
   // Phase 1A separates signing from TOTP encryption. In local development,
   // existing AUTH_SECRET installs keep working; production requires a distinct key.
@@ -65,6 +56,3 @@ export function validateAuthEnvironment() {
   if (!read("AUTH_AUDIENCE") && !read("JWT_AUDIENCE")) throw new Error("Missing AUTH_AUDIENCE (or JWT_AUDIENCE)");
   if (!read("NEXT_PUBLIC_APP_URL") && !read("APP_URL")) throw new Error("Missing NEXT_PUBLIC_APP_URL (or APP_URL)");
 }
-
-// Kept as a private helper for clear production checks; not a credential.
-void requireSecret;

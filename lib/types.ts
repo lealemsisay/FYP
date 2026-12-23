@@ -29,6 +29,8 @@ export interface StudentProfile {
   gender: string | null;
   phone: string | null;
   bio: string | null;
+  graduationYear: number | null;
+  consentNotifications: boolean;
   updatedAt: string;
 }
 
@@ -134,4 +136,18 @@ export interface SearchResponse {
   query: string;
   filters: SearchFilters;
   tookMs: number;
+}
+
+export type DocumentCategory = "transcript" | "certificate" | "cv" | "other";
+
+export type DocumentProcessingStatus = "uploaded" | "processing" | "extracted" | "failed";
+
+export interface StudentDocument {
+  id: string;
+  originalFilename: string;
+  category: DocumentCategory;
+  mimeType: string;
+  fileSize: number;
+  processingStatus: DocumentProcessingStatus;
+  createdAt: string;
 }

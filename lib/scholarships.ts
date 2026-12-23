@@ -54,6 +54,8 @@ export function mapProfile(row: Record<string, unknown> | null): StudentProfile 
     gender: (row.gender as string) ?? null,
     phone: (row.phone as string) ?? null,
     bio: (row.bio as string) ?? null,
+    graduationYear: row.graduation_year === null || row.graduation_year === undefined ? null : Number(row.graduation_year),
+    consentNotifications: row.consent_notifications === undefined ? true : Boolean(row.consent_notifications),
     updatedAt: (row.updated_at as Date)?.toISOString?.() ?? String(row.updated_at),
   };
 }
@@ -96,59 +98,67 @@ export function scholarshipSelect(alias?: string) {
 const SCHOLARSHIP_SELECT = scholarshipSelect();
 
 export async function getScholarshipById(id: string, includeInactive = false) {
-  const result = await query(
-    `SELECT ${SCHOLARSHIP_SELECT} FROM scholarships
-     WHERE id = $1 ${includeInactive ? "" : "AND status = 'active'"}`,
-    [id],
-  );
-  return result.rows[0] ? mapScholarship(result.rows[0]) : null;
+  try {
+    const result = await query(
+      `SELECT ${SCHOLARSHIP_SELECT} FROM scholarships
+       WHERE id = $1 ${includeInactive ? "" : "AND status = 'active'"}`,
+      [id],
+    );
+    return result.rows[0] ? mapScholarship(result.rows[0]) : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function getScholarshipDetails(
   id: string,
   includeInactive = false,
 ): Promise<ScholarshipDetails | null> {
-  const scholarship = await getScholarshipById(id, includeInactive);
-  if (!scholarship) return null;
-  const [benefits, requirements, documents, bookmarks] = await Promise.all([
-    query(
-      `SELECT id, title, description, sort_order FROM scholarship_benefits
-       WHERE scholarship_id = $1 ORDER BY sort_order, title`,
-      [id],
-    ),
-    query(
-      `SELECT id, scholarship_id, requirement_type, description, operator, expected_value, is_required, sort_order
-       FROM scholarship_eligibility WHERE scholarship_id = $1 ORDER BY sort_order, description`,
-      [id],
-    ),
-    query(
-      `SELECT id, title, url, document_type, sort_order FROM scholarship_documents
-       WHERE scholarship_id = $1 ORDER BY sort_order, title`,
-      [id],
-    ),
-    query(`SELECT COUNT(*)::int AS count FROM bookmarks WHERE scholarship_id = $1`, [id]),
-  ]);
-  return {
-    ...scholarship,
-    benefits: benefits.rows.map((row) => ({
-      id: String(row.id),
-      title: String(row.title),
-      description: (row.description as string) ?? null,
-      sortOrder: Number(row.sort_order ?? 0),
-    })) satisfies ScholarshipBenefit[],
-    requirements: requirements.rows.map(mapRequirement),
-    documents: documents.rows.map(
-      (row) =>
-        ({
-          id: String(row.id),
-          title: String(row.title),
-          url: String(row.url),
-          documentType: String(row.document_type),
-          sortOrder: Number(row.sort_order ?? 0),
-        }) satisfies ScholarshipDocument,
-    ),
-    bookmarkCount: Number(bookmarks.rows[0]?.count ?? 0),
-  };
+  try {
+    const scholarship = await getScholarshipById(id, includeInactive);
+    if (!scholarship) return null;
+    const [benefits, requirements, documents, bookmarks] = await Promise.all([
+      query(
+        `SELECT id, title, description, sort_order FROM scholarship_benefits
+         WHERE scholarship_id = $1 ORDER BY sort_order, title`,
+        [id],
+      ),
+      query(
+        `SELECT id, scholarship_id, requirement_type, description, operator, expected_value, is_required, sort_order
+         FROM scholarship_eligibility WHERE scholarship_id = $1 ORDER BY sort_order, description`,
+        [id],
+      ),
+      query(
+        `SELECT id, title, url, document_type, sort_order FROM scholarship_documents
+         WHERE scholarship_id = $1 ORDER BY sort_order, title`,
+        [id],
+      ),
+      query(`SELECT COUNT(*)::int AS count FROM bookmarks WHERE scholarship_id = $1`, [id]),
+    ]);
+    return {
+      ...scholarship,
+      benefits: benefits.rows.map((row) => ({
+        id: String(row.id),
+        title: String(row.title),
+        description: (row.description as string) ?? null,
+        sortOrder: Number(row.sort_order ?? 0),
+      })) satisfies ScholarshipBenefit[],
+      requirements: requirements.rows.map(mapRequirement),
+      documents: documents.rows.map(
+        (row) =>
+          ({
+            id: String(row.id),
+            title: String(row.title),
+            url: String(row.url),
+            documentType: String(row.document_type),
+            sortOrder: Number(row.sort_order ?? 0),
+          }) satisfies ScholarshipDocument,
+      ),
+      bookmarkCount: Number(bookmarks.rows[0]?.count ?? 0),
+    };
+  } catch {
+    return null;
+  }
 }
 
 export async function getRequirementsForScholarships(ids: string[]) {
@@ -214,23 +224,31 @@ export async function getRelatedScholarships(
 }
 
 export async function getPublicScholarships() {
-  const result = await query(
-    `SELECT ${SCHOLARSHIP_SELECT} FROM scholarships
-     WHERE status = 'active' AND (application_deadline IS NULL OR application_deadline >= CURRENT_DATE)
-     ORDER BY application_deadline ASC NULLS LAST, created_at DESC`,
-  );
-  return result.rows.map(mapScholarship);
+  try {
+    const result = await query(
+      `SELECT ${SCHOLARSHIP_SELECT} FROM scholarships
+       WHERE status = 'active' AND (application_deadline IS NULL OR application_deadline >= CURRENT_DATE)
+       ORDER BY application_deadline ASC NULLS LAST, created_at DESC`,
+    );
+    return result.rows.map(mapScholarship);
+  } catch {
+    return [];
+  }
 }
 
 export async function getFeaturedScholarships(limit = 6) {
-  const result = await query(
-    `SELECT ${SCHOLARSHIP_SELECT} FROM scholarships
-     WHERE status = 'active' AND (application_deadline IS NULL OR application_deadline >= CURRENT_DATE)
-     ORDER BY application_deadline ASC NULLS LAST, created_at DESC
-     LIMIT $1`,
-    [limit],
-  );
-  return result.rows.map(mapScholarship);
+  try {
+    const result = await query(
+      `SELECT ${SCHOLARSHIP_SELECT} FROM scholarships
+       WHERE status = 'active' AND (application_deadline IS NULL OR application_deadline >= CURRENT_DATE)
+       ORDER BY application_deadline ASC NULLS LAST, created_at DESC
+       LIMIT $1`,
+      [limit],
+    );
+    return result.rows.map(mapScholarship);
+  } catch {
+    return [];
+  }
 }
 
 export async function getDeadlineSoon(limit = 4) {
@@ -289,19 +307,23 @@ export async function getScholarshipOptions() {
 }
 
 export async function getPublicStats() {
-  const result = await query(
-    `SELECT
-       COUNT(*)::int AS scholarships,
-       COUNT(DISTINCT study_destination)::int AS destinations,
-       COUNT(DISTINCT provider)::int AS providers
-     FROM scholarships
-     WHERE status = 'active' AND (application_deadline IS NULL OR application_deadline >= CURRENT_DATE)`,
-  );
-  return {
-    scholarships: Number(result.rows[0]?.scholarships ?? 0),
-    destinations: Number(result.rows[0]?.destinations ?? 0),
-    providers: Number(result.rows[0]?.providers ?? 0),
-  };
+  try {
+    const result = await query(
+      `SELECT
+         COUNT(*)::int AS scholarships,
+         COUNT(DISTINCT study_destination)::int AS destinations,
+         COUNT(DISTINCT provider)::int AS providers
+       FROM scholarships
+       WHERE status = 'active' AND (application_deadline IS NULL OR application_deadline >= CURRENT_DATE)`,
+    );
+    return {
+      scholarships: Number(result.rows[0]?.scholarships ?? 0),
+      destinations: Number(result.rows[0]?.destinations ?? 0),
+      providers: Number(result.rows[0]?.providers ?? 0),
+    };
+  } catch {
+    return { scholarships: 0, destinations: 0, providers: 0 };
+  }
 }
 
 export async function getAdminStats() {

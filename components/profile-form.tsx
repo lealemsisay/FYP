@@ -182,6 +182,8 @@ export function ProfileForm({
   const [gender, setGender] = useState(profile?.gender ?? "");
   const [phone, setPhone] = useState(profile?.phone ?? "");
   const [bio, setBio] = useState(profile?.bio ?? "");
+  const [graduationYear, setGraduationYear] = useState(profile?.graduationYear?.toString() ?? "");
+  const [consentNotifications, setConsentNotifications] = useState(profile?.consentNotifications ?? true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
@@ -254,6 +256,8 @@ export function ProfileForm({
           gender,
           phone,
           bio,
+          graduationYear: graduationYear === "" ? null : Number(graduationYear),
+          consentNotifications,
         }),
       });
       const data = await response.json();
@@ -333,6 +337,19 @@ export function ProfileForm({
                   <option key={level} value={level}>{level}</option>
                 ))}
               </select>
+            </div>
+            <div>
+              <label htmlFor="graduationYear" className="label">Graduation year</label>
+              <input
+                id="graduationYear"
+                type="number"
+                min="1950"
+                max="2100"
+                value={graduationYear}
+                onChange={(event) => setGraduationYear(event.target.value)}
+                placeholder="2026"
+                className="input"
+              />
             </div>
             <div className="grid grid-cols-[1fr_110px] gap-3 sm:col-span-2 sm:max-w-xs">
               <div>
@@ -551,6 +568,15 @@ export function ProfileForm({
               />
               <p className="hint">{bio.length}/1000 characters</p>
             </div>
+            <label className="sm:col-span-2 flex items-center gap-2 text-[12px] font-semibold text-charcoal">
+              <input
+                type="checkbox"
+                checked={consentNotifications}
+                onChange={(event) => setConsentNotifications(event.target.checked)}
+                className="h-4 w-4 accent-[var(--color-forest)]"
+              />
+              Receive deadline and recommendation notifications
+            </label>
           </div>
         </section>
 

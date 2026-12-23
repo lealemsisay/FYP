@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   ArrowUpRight,
@@ -24,7 +24,14 @@ const nav = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
   { href: "/admin/scholarships", label: "Scholarships", icon: GraduationCap, exact: false },
   { href: "/admin/scholarships/new", label: "Add scholarship", icon: PlusCircle, exact: true },
+  { href: "/admin/eligibility-criteria", label: "Eligibility criteria", icon: ShieldCheck, exact: true },
+  { href: "/admin/categories", label: "Categories & filters", icon: BrainCircuit, exact: true },
   { href: "/admin/students", label: "Students", icon: Users, exact: true },
+  { href: "/admin/search-analytics", label: "Search analytics", icon: BrainCircuit, exact: true },
+  { href: "/admin/recommendation-analytics", label: "Recommendation analytics", icon: ArrowUpRight, exact: true },
+  { href: "/admin/reports", label: "Reports", icon: ShieldCheck, exact: true },
+  { href: "/admin/notifications", label: "Notifications", icon: Users, exact: true },
+  { href: "/admin/settings", label: "System settings", icon: ShieldCheck, exact: true },
 ];
 
 export function AdminShell({
@@ -39,7 +46,6 @@ export function AdminShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
