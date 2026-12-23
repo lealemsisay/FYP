@@ -20,6 +20,9 @@ venv/
 ai-service/.cache/
 ai-service/models/
 
+# Private uploads (student documents must never be committed)
+storage/
+
 # OS / editor
 .DS_Store
 Thumbs.db

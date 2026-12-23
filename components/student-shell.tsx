@@ -8,6 +8,7 @@ import {
   Bookmark,
   ChevronRight,
   Compass,
+  FileText,
   History,
   LayoutDashboard,
   LogOut,
@@ -36,6 +37,7 @@ const navGroups = [
     items: [
       { href: "/bookmarks", label: "Saved", icon: Bookmark },
       { href: "/history", label: "Search history", icon: History },
+      { href: "/documents", label: "Documents", icon: FileText },
     ],
   },
   {

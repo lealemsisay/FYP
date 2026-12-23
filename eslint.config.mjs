@@ -7,6 +7,9 @@ const eslintConfig = defineConfig([
   ...nextTs,
   globalIgnores([
     ".next/**",
+    "ai-service/.venv/**",
+    "storage/**",
+    "node_modules/**",
     "edlegna/**",
     "out/**",
     "build/**",

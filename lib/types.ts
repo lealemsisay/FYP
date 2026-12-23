@@ -137,3 +137,17 @@ export interface SearchResponse {
   filters: SearchFilters;
   tookMs: number;
 }
+
+export type DocumentCategory = "transcript" | "certificate" | "cv" | "other";
+
+export type DocumentProcessingStatus = "uploaded" | "processing" | "extracted" | "failed";
+
+export interface StudentDocument {
+  id: string;
+  originalFilename: string;
+  category: DocumentCategory;
+  mimeType: string;
+  fileSize: number;
+  processingStatus: DocumentProcessingStatus;
+  createdAt: string;
+}

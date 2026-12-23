@@ -16,6 +16,8 @@
     "db:migrate:status": "node --env-file=.env.local scripts/migration-status.mjs",
     "test:phase1a": "tsx --test tests/phase1a.test.ts",
     "test:phase2": "tsx --test tests/phase2.test.ts",
+    "test:documents": "tsx --test tests/phase10b.test.ts",
+    "documents:e2e": "node scripts/documents-integration.mjs",
     "ai:dev": "node scripts/run-ai.mjs",
     "smoke": "node scripts/smoke-test.mjs",
     "eval:search": "node scripts/eval-queries.mjs"
