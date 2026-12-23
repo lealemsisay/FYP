@@ -15,7 +15,18 @@ export default function AdminNotificationsPage() {
     if (response.ok) setNotifications(data.notifications ?? []);
   }
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/notifications", { credentials: "same-origin", cache: "no-store" })
+      .then((response) => response.json())
+      .then((data) => {
+        if (!cancelled) setNotifications(data.notifications ?? []);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   async function markAllRead() {
     await csrfFetch("/api/notifications", {

@@ -11,11 +11,6 @@ const LOGO_HEIGHT = 887;
 
 export function LogoMark({ className }: { className?: string }) {
   const [enlarged, setEnlarged] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     if (!enlarged) return;
@@ -49,7 +44,6 @@ export function LogoMark({ className }: { className?: string }) {
       </button>
 
       {enlarged &&
-        mounted &&
         createPortal(
           <div
             role="dialog"

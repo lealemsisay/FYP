@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -25,49 +25,33 @@ export function applyTheme(theme: ThemeMode) {
   root.style.colorScheme = theme;
 }
 
+function subscribeTheme(onChange: () => void) {
+  const media = window.matchMedia("(prefers-color-scheme: dark)");
+  media.addEventListener("change", onChange);
+  window.addEventListener(THEME_CHANGE_EVENT, onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    media.removeEventListener("change", onChange);
+    window.removeEventListener(THEME_CHANGE_EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+function readTheme(): ThemeMode {
+  return storedTheme() ?? systemTheme();
+}
+
 export function ThemeToggle({ className }: { className?: string }) {
-  const [theme, setTheme] = useState<ThemeMode>("light");
-  const [mounted, setMounted] = useState(false);
+  // Server + hydration snapshot is "light" (matching the inline theme script's
+  // default); the real browser preference is read after hydration.
+  const theme = useSyncExternalStore(subscribeTheme, readTheme, () => "light" as ThemeMode);
 
   useEffect(() => {
-    const initial = storedTheme() ?? systemTheme();
-    setTheme(initial);
-    applyTheme(initial);
-    setMounted(true);
-
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const onSystemChange = (event: MediaQueryListEvent) => {
-      if (storedTheme()) return;
-      const next = event.matches ? "dark" : "light";
-      setTheme(next);
-      applyTheme(next);
-    };
-    const onThemeChange = (event: Event) => {
-      const next = (event as CustomEvent<ThemeMode>).detail;
-      if (next === "dark" || next === "light") {
-        setTheme(next);
-        applyTheme(next);
-      }
-    };
-    const onStorage = () => {
-      const next = storedTheme() ?? systemTheme();
-      setTheme(next);
-      applyTheme(next);
-    };
-
-    media.addEventListener("change", onSystemChange);
-    window.addEventListener(THEME_CHANGE_EVENT, onThemeChange);
-    window.addEventListener("storage", onStorage);
-    return () => {
-      media.removeEventListener("change", onSystemChange);
-      window.removeEventListener(THEME_CHANGE_EVENT, onThemeChange);
-      window.removeEventListener("storage", onStorage);
-    };
-  }, []);
+    applyTheme(theme);
+  }, [theme]);
 
   function toggle() {
     const next: ThemeMode = theme === "dark" ? "light" : "dark";
-    setTheme(next);
     window.localStorage.setItem(THEME_STORAGE_KEY, next);
     applyTheme(next);
     window.dispatchEvent(new CustomEvent(THEME_CHANGE_EVENT, { detail: next }));
@@ -79,7 +63,6 @@ export function ThemeToggle({ className }: { className?: string }) {
     <button
       type="button"
       onClick={toggle}
-      disabled={!mounted}
       aria-label={label}
       aria-pressed={theme === "dark"}
       title={label}

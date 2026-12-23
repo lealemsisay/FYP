@@ -19,7 +19,18 @@ export default function CategoriesPage() {
     if (response.ok) setCategories(data.categories ?? []);
   }
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/categories", { credentials: "same-origin", cache: "no-store" })
+      .then((response) => response.json())
+      .then((data) => {
+        if (!cancelled) setCategories(data.categories ?? []);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   async function createCategory(event: React.FormEvent) {
     event.preventDefault();

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ArrowRight, Eye, EyeOff, Lock } from "lucide-react";
 import { AuthShell } from "@/components/auth-shell";
 import { csrfFetch } from "@/lib/csrf-client";
@@ -12,14 +12,10 @@ export default function ResetPasswordPage() {
   const [show, setShow] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
-  const [token, setToken] = useState("");
-
-  useEffect(() => {
-    setToken(new URL(window.location.href).searchParams.get("token") ?? "");
-  }, []);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
+    const token = new URL(window.location.href).searchParams.get("token") ?? "";
     if (password.length < 8) {
       setError("Password must be at least 8 characters.");
       return;

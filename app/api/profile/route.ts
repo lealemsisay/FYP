@@ -31,7 +31,7 @@ export async function PUT(request: Request) {
   }
 
   try {
-    const result = await query(
+    await query(
       `INSERT INTO student_profiles (
          user_id, university, department, field_of_study, academic_level, gpa, gpa_scale,
          nationality, country_of_residence, preferred_destinations, scholarship_interests,

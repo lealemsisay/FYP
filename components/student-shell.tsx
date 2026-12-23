@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { Logo, LogoMark } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { cn, firstName, initials } from "@/lib/utils";
+import { cn, initials } from "@/lib/utils";
 import { csrfFetch } from "@/lib/csrf-client";
 
 const navGroups = [

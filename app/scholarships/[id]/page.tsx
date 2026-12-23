@@ -216,7 +216,7 @@ export default async function ScholarshipDetailPage({
                   </ul>
                 ) : (
                   <p className="mt-3 text-[13px] leading-relaxed text-muted">
-                    Structured requirements are not published for this record. Read the provider's official
+                    Structured requirements are not published for this record. Read the provider&apos;s official
                     guidance carefully before applying.
                   </p>
                 )}

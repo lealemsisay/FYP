@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Filter, Loader2, RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -34,9 +34,14 @@ export function SearchFilters({
   const [query, setQuery] = useState(params.get("q") ?? "");
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  useEffect(() => {
-    setQuery(params.get("q") ?? "");
-  }, [params]);
+  // Keep the input in sync when the URL changes (React's "adjusting state
+  // during render" pattern) instead of calling setState from an effect.
+  const [lastParamQuery, setLastParamQuery] = useState(params.get("q") ?? "");
+  const paramQuery = params.get("q") ?? "";
+  if (paramQuery !== lastParamQuery) {
+    setLastParamQuery(paramQuery);
+    setQuery(paramQuery);
+  }
 
   function update(key: string, value: string) {
     const next = new URLSearchParams(params.toString());
