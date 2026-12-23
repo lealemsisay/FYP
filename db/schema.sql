@@ -159,6 +159,21 @@ CREATE TABLE student_documents (
   CONSTRAINT student_documents_owner_checksum_unique UNIQUE (user_id, sha256)
 );
 
+CREATE TABLE document_extractions (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  document_id uuid NOT NULL UNIQUE REFERENCES student_documents(id) ON DELETE CASCADE,
+  status text NOT NULL DEFAULT 'uploaded'
+    CHECK (status IN ('uploaded', 'processing', 'extracted', 'partial', 'failed')),
+  document_type text,
+  extracted_text text NOT NULL DEFAULT '',
+  locations jsonb NOT NULL DEFAULT '[]'::jsonb,
+  ocr_used boolean NOT NULL DEFAULT false,
+  warnings jsonb NOT NULL DEFAULT '[]'::jsonb,
+  error_message text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
 CREATE INDEX idx_scholarships_status ON scholarships(status);
 CREATE INDEX idx_scholarships_deadline ON scholarships(application_deadline);
 CREATE INDEX idx_scholarships_levels ON scholarships USING GIN(study_levels);
@@ -174,3 +189,4 @@ CREATE INDEX idx_oauth_accounts_user ON oauth_accounts(user_id);
 CREATE INDEX idx_oauth_accounts_provider_email ON oauth_accounts(provider, email);
 CREATE INDEX idx_student_documents_user ON student_documents(user_id, created_at DESC);
 CREATE INDEX idx_student_documents_sha ON student_documents(sha256);
+CREATE INDEX idx_document_extractions_status ON document_extractions(status, updated_at DESC);

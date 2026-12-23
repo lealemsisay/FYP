@@ -34,7 +34,11 @@ export async function GET() {
   if (!session) return jsonError("Please sign in to continue.", 401);
   if (session.role !== "student") return jsonError("Student access only.", 403);
   const result = await query<UploadRow>(
-    `SELECT ${DOCUMENT_COLUMNS} FROM student_documents WHERE user_id = $1 ORDER BY created_at DESC`,
+    `SELECT sd.id, sd.original_filename, sd.category, sd.mime_type, sd.file_size,
+            sd.processing_status, sd.created_at
+     FROM student_documents sd
+     WHERE sd.user_id = $1
+     ORDER BY sd.created_at DESC`,
     [session.userId],
   );
   return jsonOk({ documents: result.rows.map(mapDocumentRow) });
