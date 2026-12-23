@@ -246,6 +246,8 @@ async function main() {
   check("student B cannot download A's document (404)", r.status === 404, String(r.status));
   r = await request(b, `/api/documents/${uploads.pdf.id}`, { method: "DELETE" });
   check("student B cannot delete A's document (404)", r.status === 404, String(r.status));
+  r = await request(b, `/api/documents/${uploads.pdf.id}/extract`, { method: "POST" });
+  check("student B cannot extract A's document (404)", r.status === 404, String(r.status));
   r = await request(b, "/api/documents", { method: "POST", form: formWith(Buffer.concat([PDF_BYTES, Buffer.from("B")]), "b.pdf", "application/pdf") });
   check("student B can upload their own document", r.status === 201, String(r.status));
   const bDocId = r.data.document.id;
@@ -257,6 +259,13 @@ async function main() {
   check("download uses attachment disposition", (r.headers.get("content-disposition") ?? "").startsWith("attachment;"), r.headers.get("content-disposition"));
   check("download sets nosniff + private cache", r.headers.get("x-content-type-options") === "nosniff" && (r.headers.get("cache-control") ?? "").includes("no-store"));
   check("download body matches the uploaded bytes", Buffer.from(r.data).equals(PDF_BYTES));
+  r = await request(a, `/api/documents/${uploads.pdf.id}/extract`, { method: "POST" });
+  check(
+    "student A extracts own PDF text (200)",
+    r.status === 200 && ["extracted", "partial"].includes(r.data?.extraction?.status),
+    `${r.status} ${JSON.stringify(r.data)}`,
+  );
+  check("extraction response exposes no private storage path", !(JSON.stringify(r.data).includes(STORAGE_DIR)));
   r = await request(a, "/api/documents/..%2F..%2Fetc/download");
   check("path traversal document id rejected (400/404)", r.status === 400 || r.status === 404, String(r.status));
 

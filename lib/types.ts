@@ -150,4 +150,6 @@ export interface StudentDocument {
   fileSize: number;
   processingStatus: DocumentProcessingStatus;
   createdAt: string;
+  extractionStatus?: "uploaded" | "processing" | "extracted" | "partial" | "failed";
+  ocrUsed?: boolean;
 }

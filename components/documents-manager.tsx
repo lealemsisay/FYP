@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Download, FileText, Loader2, Trash2, Upload, X } from "lucide-react";
+import { Download, FileSearch, FileText, Loader2, Trash2, Upload, X } from "lucide-react";
 import { csrfFetch } from "@/lib/csrf-client";
 import { formatDate } from "@/lib/utils";
 import type { DocumentCategory, StudentDocument } from "@/lib/types";
@@ -32,6 +32,7 @@ export function DocumentsManager({ initialDocuments }: { initialDocuments: Stude
   const [status, setStatus] = useState<"idle" | "uploading" | "deleting">("idle");
   const [message, setMessage] = useState<{ kind: "success" | "error"; text: string } | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [extractingId, setExtractingId] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   async function upload(event: React.FormEvent) {
@@ -83,6 +84,34 @@ export function DocumentsManager({ initialDocuments }: { initialDocuments: Stude
       setMessage({ kind: "error", text: error instanceof Error ? error.message : "Could not delete this document." });
     } finally {
       setDeletingId(null);
+    }
+  }
+
+  async function extract(document: StudentDocument) {
+    setExtractingId(document.id);
+    setMessage(null);
+    try {
+      const response = await csrfFetch(`/api/documents/${document.id}/extract`, { method: "POST" });
+      const data = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(data?.error ?? "Could not extract this document.");
+      setDocuments((current) =>
+        current.map((item) =>
+          item.id === document.id
+            ? { ...item, extractionStatus: "extracted", ocrUsed: data.extraction.ocrUsed }
+            : item,
+        ),
+      );
+      setMessage({
+        kind: "success",
+        text: data.extraction.ocrUsed ? "Extraction completed using OCR." : "Text extraction completed.",
+      });
+    } catch (error) {
+      setDocuments((current) =>
+        current.map((item) => item.id === document.id ? { ...item, extractionStatus: "failed" } : item),
+      );
+      setMessage({ kind: "error", text: error instanceof Error ? error.message : "Could not extract this document." });
+    } finally {
+      setExtractingId(null);
     }
   }
 
@@ -175,6 +204,16 @@ export function DocumentsManager({ initialDocuments }: { initialDocuments: Stude
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 <span className="chip text-[10px] capitalize">{document.processingStatus}</span>
+                <button
+                  type="button"
+                  onClick={() => extract(document)}
+                  disabled={extractingId !== null || deletingId !== null}
+                  className="btn-secondary btn-sm"
+                  title={`Extract text from ${document.originalFilename}`}
+                >
+                  {extractingId === document.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileSearch className="h-3.5 w-3.5" />}
+                  Extract
+                </button>
                 <a
                   href={`/api/documents/${document.id}/download`}
                   className="btn-secondary btn-sm"

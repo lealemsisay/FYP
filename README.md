@@ -168,6 +168,34 @@ Open <http://localhost:3000>.
 
 The sign-in page has one-click demo credential fillers.
 
+### Optional Windows OCR setup
+
+Phase 10C image and scanned-PDF OCR requires the Tesseract OCR binary. On Windows, install it with:
+
+```powershell
+winget install -e --id UB-Mannheim.TesseractOCR
+```
+
+Restart PowerShell, then verify the executable:
+
+```powershell
+tesseract --version
+```
+
+If `tesseract` is not on `PATH`, set the exact executable path in `.env.local`:
+
+```env
+TESSERACT_CMD=C:\Program Files\Tesseract-OCR\tesseract.exe
+```
+
+Verify Python integration after setting the variable:
+
+```powershell
+.\ai-service\.venv\Scripts\python.exe -c "import pytesseract; print(pytesseract.get_tesseract_version())"
+```
+
+OCR is enabled only when this binary check succeeds. If Tesseract is missing, extraction continues with text/PDF/DOCX support and reports an OCR-unavailable warning.
+
 ---
 
 ## 5. Project structure

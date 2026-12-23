@@ -191,6 +191,8 @@ interface DocumentRow {
   file_size: string | number;
   processing_status: DocumentProcessingStatus;
   created_at: Date | string;
+  extraction_status?: "uploaded" | "processing" | "extracted" | "partial" | "failed";
+  ocr_used?: boolean;
 }
 
 export function mapDocumentRow(row: DocumentRow): StudentDocument {
@@ -202,6 +204,8 @@ export function mapDocumentRow(row: DocumentRow): StudentDocument {
     fileSize: Number(row.file_size),
     processingStatus: row.processing_status,
     createdAt: new Date(row.created_at).toISOString(),
+    extractionStatus: row.extraction_status ?? "uploaded",
+    ocrUsed: Boolean(row.ocr_used),
   };
 }
 
@@ -210,8 +214,19 @@ export const DOCUMENT_COLUMNS =
 
 export async function getStudentDocuments(userId: string): Promise<StudentDocument[]> {
   const result = await query<DocumentRow>(
-    `SELECT ${DOCUMENT_COLUMNS} FROM student_documents
-     WHERE user_id = $1 ORDER BY created_at DESC`,
+    `SELECT sd.id, sd.original_filename, sd.category, sd.mime_type, sd.file_size,
+            sd.processing_status, sd.created_at,
+            CASE
+              WHEN de.status = 'extracted' THEN 'extracted'
+              WHEN de.status = 'partial' THEN 'extracted'
+              WHEN de.status = 'failed' THEN 'failed'
+              WHEN de.status = 'processing' THEN 'processing'
+              ELSE 'uploaded'
+            END AS extraction_status,
+            COALESCE(de.ocr_used, false) AS ocr_used
+     FROM student_documents sd
+     LEFT JOIN document_extractions de ON de.document_id = sd.id
+     WHERE sd.user_id = $1 ORDER BY sd.created_at DESC`,
     [userId],
   );
   return result.rows.map(mapDocumentRow);

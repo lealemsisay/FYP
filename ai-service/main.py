@@ -10,12 +10,16 @@ from __future__ import annotations
 import logging
 import os
 import threading
+import asyncio
+import tempfile
 from contextlib import asynccontextmanager
 from typing import Any
 
 import numpy as np
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, HTTPException, UploadFile
 from pydantic import BaseModel, Field
+
+from extraction import MAX_BYTES, extract_document
 
 MODEL_NAME = os.getenv("AI_MODEL_NAME", "sentence-transformers/all-MiniLM-L6-v2")
 DEVICE = os.getenv("AI_DEVICE", "cpu")
@@ -57,6 +61,9 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+
+
+EXTRACT_TIMEOUT_SECONDS = float(os.getenv("EXTRACTION_TIMEOUT_SECONDS", "30"))
 
 
 class EmbedRequest(BaseModel):
@@ -171,6 +178,51 @@ def similarity(request: SimilarityRequest):
 
     scores.sort(key=lambda item: item["score"], reverse=True)
     return {"model": MODEL_NAME, "scores": scores}
+
+
+@app.post("/extract")
+async def extract(file: UploadFile = File(...)):
+    if not file.filename:
+        raise HTTPException(status_code=422, detail="A file is required.")
+
+    content_length = file.size
+    if content_length is not None and content_length > MAX_BYTES:
+        raise HTTPException(status_code=413, detail="The selected file exceeds the configured size limit.")
+
+    data = await file.read(MAX_BYTES + 1)
+    if len(data) == 0:
+        raise HTTPException(status_code=422, detail="The selected file is empty.")
+    if len(data) > MAX_BYTES:
+        raise HTTPException(status_code=413, detail="The selected file exceeds the configured size limit.")
+
+    temp_path: str | None = None
+    try:
+        with tempfile.NamedTemporaryFile(prefix="edlegna-extract-", suffix=".upload", delete=False) as temp:
+            temp.write(data)
+            temp_path = temp.name
+
+        try:
+            result = await asyncio.wait_for(
+                asyncio.to_thread(extract_document, data),
+                timeout=EXTRACT_TIMEOUT_SECONDS,
+            )
+        except asyncio.TimeoutError as exc:
+            raise HTTPException(status_code=504, detail="Document extraction timed out.") from exc
+        except ValueError as exc:
+            message = str(exc)
+            status = 422 if "Malformed" in message or "corrupt" in message or "empty" in message else 415
+            raise HTTPException(status_code=status, detail=message) from exc
+        except Exception as exc:
+            raise HTTPException(status_code=500, detail="Document extraction failed.") from exc
+
+        return result
+    finally:
+        await file.close()
+        if temp_path:
+            try:
+                os.unlink(temp_path)
+            except FileNotFoundError:
+                pass
 
 
 if __name__ == "__main__":

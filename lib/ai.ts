@@ -22,6 +22,7 @@ export async function aiHealth(): Promise<AiHealth> {
     if (!response.ok) {
       return { available: false, detail: `AI service returned ${response.status}` };
     }
+
     const data = (await response.json()) as {
       status?: string;
       model?: string;
@@ -39,6 +40,40 @@ export async function aiHealth(): Promise<AiHealth> {
   } catch {
     return { available: false, detail: "The semantic search service is not reachable." };
   }
+}
+
+export interface DocumentExtractionResult {
+  status: "extracted" | "partial" | "failed";
+  document_type: "pdf" | "docx" | "jpeg" | "png";
+  text: string;
+  pages: Array<{ page?: number; source_location: string; text: string; ocr_used: boolean }>;
+  ocr_used: boolean;
+  warnings: string[];
+}
+
+export async function extractDocumentBytes(
+  data: Uint8Array,
+  filename: string,
+  timeoutMs = Number(process.env.AI_EXTRACTION_TIMEOUT_MS ?? 30_000),
+): Promise<DocumentExtractionResult> {
+  const form = new FormData();
+  const copy = new Uint8Array(data.byteLength);
+  copy.set(data);
+  form.set("file", new Blob([copy], { type: "application/octet-stream" }), filename);
+  const response = await fetch(`${AI_URL}/extract`, {
+    method: "POST",
+    body: form,
+    cache: "no-store",
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  if (!response.ok) {
+    throw new Error(`Extraction service returned ${response.status}`);
+  }
+  const result = (await response.json()) as DocumentExtractionResult;
+  if (!result || typeof result.text !== "string" || !Array.isArray(result.pages)) {
+    throw new Error("Extraction service returned an unexpected payload.");
+  }
+  return result;
 }
 
 let healthCache: { expires: number; value: AiHealth } | null = null;
